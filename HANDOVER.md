@@ -15,7 +15,15 @@ Current work: M1 and M2 implemented and locally verified, not owner-accepted.
 Nine public API behaviors pass in Debug and Release; examples run in both builds.
 No history/disk/concurrent API exists. Serial builds, bounded 1 MiB fixtures.
 
-Resume commands are in README. Publication and hosted CI verification are next.
+Resume commands are in README. Publication is blocked: GraphQL createRepository
+and REST POST /user/repos both denied the current CLI token. Browser fallback
+cannot bind minimized browser windows and the browser host is unavailable.
+No remote was added and no source was pushed. The user has been asked to create
+an empty private `pratiklachwani7-prog/RewindDB` or refresh CLI authentication.
+Inspect remote state before adding origin/pushing; do not generate conflicting
+README/license commits remotely. Verify remote main SHA and all four hosted jobs.
+
+Detailed phase-by-phase report: [initial delivery](docs/verification/INITIAL_DELIVERY.md).
 After checkpoint review, the next three implementation tasks are:
 
 1. Add failing M3 tests for GET AT 0/between-events/head/future and typed revision

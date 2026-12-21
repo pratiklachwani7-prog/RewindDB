@@ -62,7 +62,9 @@ independent results/input lifetime, and isolation between database instances.
   public tests. No allocator fault injection was performed. These are limitations,
   not claimed runtime certifications.
 - CI checkout v4 resolved through GitHub API to the immutable SHA in the workflow.
-  Hosted Windows/MSVC and Linux/GCC results still await repository publication.
+  Hosted Windows/MSVC and Linux/GCC results are blocked pending publication.
+- Publication attempts through CLI/GraphQL and REST both returned token permission
+  errors. No push succeeded. See [delivery report](INITIAL_DELIVERY.md).
 
 ## Scope limits
 

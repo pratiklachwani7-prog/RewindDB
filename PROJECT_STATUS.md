@@ -11,10 +11,11 @@ As of 2026-12-21. Independent new project in the supplied existing folder.
 | Implementation | M1 and M2 implemented and locally verified; M3 next |
 | Verification | Debug 9/9 and Release 9/9; both examples passed; RED/GREEN evidence recorded |
 | Formal acceptance | No milestone accepted by owner yet |
-| Publication | Authorized; new private RewindDB repository planned |
+| Publication | Blocked: GitHub token denied repository creation through GraphQL and REST; nothing pushed |
 
 Advanced features remain unimplemented. The current in-memory core will not
 provide persistence, historical reads, concurrent access or a command interpreter.
 
-Next: publish authorized initial repository, inspect hosted CI, deliver checkpoint.
+Next: create empty private repository or refresh CLI authentication; push the
+authorized commits and inspect hosted CI. See the [delivery report](docs/verification/INITIAL_DELIVERY.md).
 M3 requires the next milestone review; it has not been implemented in parallel.

@@ -63,6 +63,7 @@ authentication layer, encryption or durable storage in this checkpoint.
   [test strategy](docs/plans/TEST_STRATEGY.md),
   [acceptance matrix](docs/plans/ACCEPTANCE_MATRIX.md),
   [verification](docs/verification/INITIAL_CORE.md),
+  [delivery report](docs/verification/INITIAL_DELIVERY.md),
   [security](docs/security/SECURITY.md).
 - Learning: [interview handbook](toLearn.md). Contributor rules: [AGENTS.md](AGENTS.md).
 
