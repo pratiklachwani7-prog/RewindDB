@@ -1,0 +1,33 @@
+name: C++ core
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        config: [Debug, Release]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.config }}
+      - name: Build
+        run: cmake --build build --config ${{ matrix.config }} --parallel 1
+      - name: Test
+        run: ctest --test-dir build -C ${{ matrix.config }} --output-on-failure
+      - name: Example (Linux)
+        if: runner.os == 'Linux'
+        run: ./build/rewinddb_example
+      - name: Example (Windows)
+        if: runner.os == 'Windows'
+        run: ./build/${{ matrix.config }}/rewinddb_example.exe
+      - name: Documentation checks
+        run: python scripts/check_docs.py

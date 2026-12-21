@@ -1,0 +1,24 @@
+# Scope
+
+## This execution
+
+- Complete requirements, feasibility, architecture and dependency-aware planning.
+- M1: standalone repository, C++20/CMake, lightweight tests, CI configuration.
+- M2: in-memory PUT, GET, DELETE, EXISTS, revisions, validation, runnable example.
+- Focused tests, review, learning notes, handover and authorized GitHub publication.
+
+## Planned later
+
+M3 immutable history; M4 storage encoding; M5 WAL; M6 recovery; M7 snapshots;
+M8 measured indexing improvements; M9 concurrency; M10 compaction; M11 CLI;
+M12 benchmarking; M13 CI hardening; M14 portfolio; M15 engineering release.
+
+## Excluded
+
+SQL, distributed replication, transactions across keys, a web application,
+production financial use, authentication services, encryption at rest, embedded
+third-party database engines, mandatory containers and unmeasured performance
+claims. No changes to other projects. No advanced milestones in this checkpoint.
+
+Use the supplied existing `Project 10 RewindDB` directory; no new project number
+is assigned. Repository name: `RewindDB`; initial visibility: private.

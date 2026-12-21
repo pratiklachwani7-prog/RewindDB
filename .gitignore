@@ -1,0 +1,11 @@
+/build*/
+/.cache/
+/.vscode/
+/.idea/
+*.user
+*.db
+*.wal
+*.snapshot
+.env
+.env.*
+__pycache__/
