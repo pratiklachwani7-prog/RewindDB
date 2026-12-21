@@ -6,7 +6,7 @@ Acceptance evidence, not code presence, controls milestone state.
 | Milestone | Outcome | Depends on | Current state |
 |---|---|---|---|
 | M1 Foundation | Standalone repository, build, tests, CI plan, documents | Requirements/design/plan | Verified locally; owner acceptance pending |
-| M2 In-memory core | PUT/GET/DELETE/EXISTS, validation, revisions | M1 verified | In Progress |
+| M2 In-memory core | PUT/GET/DELETE/EXISTS, validation, revisions | M1 verified | Verified locally; owner acceptance pending |
 | M3 Historical versioning | Immutable events, tombstones, GET AT, HISTORY | M2 accepted checkpoint | Planned |
 | M4 Storage representation | Codec and file validation with golden fixtures | M3 | Planned |
 | M5 WAL | Native append/sync, process ownership, durable API | M4 | Planned |

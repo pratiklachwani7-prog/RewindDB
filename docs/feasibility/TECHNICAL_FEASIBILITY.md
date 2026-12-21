@@ -4,12 +4,12 @@ Observed locally on 2026-12-21; these versions are evidence, not minimum version
 
 | Tool/resource | Observation |
 |---|---|
-| Compiler | GCC 15.2.0, MinGW-w64 i686 UCRT POSIX dwarf; C++20 build still to verify |
+| Compiler | GCC 15.2.0, MinGW-w64 i686 UCRT POSIX dwarf; C++20 Debug build verified |
 | CMake | 4.1.2 |
 | Build runner | Ninja 1.13.1 |
 | Git | 2.53.0.windows.1 |
 | GitHub CLI | 2.103.3; authenticated account `pratiklachwani7-prog` |
-| Debugger | `gdb.exe` discovered in MinGW bin; version probe recorded in verification |
+| Debugger | GDB 16.3; version verified, no interactive debugging session needed |
 | Python | Executable discovered; optional documentation checker only |
 | Memory | About 1.30 GiB free of 15.83 GiB visible at inspection |
 | Existing files | Supplied project directory empty; no ancestor Git repository found |
@@ -25,5 +25,5 @@ compiler targets 32-bit Windows: acceptable for bounded fixtures, unsuitable for
 claims about large datasets. A 64-bit toolchain can be evaluated later without
 changing language. No package installation is required for this checkpoint.
 
-Feasibility decision: proceed with C++20, subject to real configure/build/test.
+Feasibility decision: proceed with C++20; real Debug configure/build/tests passed.
 Actual results are recorded in [verification](../verification/INITIAL_CORE.md).

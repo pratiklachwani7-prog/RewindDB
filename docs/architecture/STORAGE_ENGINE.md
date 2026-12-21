@@ -17,7 +17,7 @@ does not authenticate a malicious file.
 
 | Frame field | Bytes | Rule |
 |---|---|---|
-| Total length | 4 | Entire frame, minimum 33, maximum 33 + 1,024 + 1,048,576 |
+| Total length | 4 | Entire frame, minimum 34 (one key byte), maximum 33 + 1,024 + 1,048,576 |
 | Type | 1 | 1=PUT, 2=DELETE |
 | Revision | 8 | Strictly previous revision + 1 |
 | Key length | 4 | 1..1,024 |

@@ -11,8 +11,19 @@ Design: C++20, owned current-value hash map first, global uint64 revisions,
 single-thread confinement. History starts at M3; WAL/recovery at M4-M6. No database
 dependency, containers, package downloads or benchmark claims.
 
-Current work: M1 scaffolding created; first build verification in progress. M2
-will use public API RED/GREEN slices. Serial builds, bounded 1 MiB fixtures.
+Current work: M1 and M2 implemented and locally verified, not owner-accepted.
+Nine public API behaviors pass in Debug and Release; examples run in both builds.
+No history/disk/concurrent API exists. Serial builds, bounded 1 MiB fixtures.
 
-Resume commands are in README. Final checkpoint must replace this progress note
-with exact verified state, known limitations and the next three tasks.
+Resume commands are in README. Publication and hosted CI verification are next.
+After checkpoint review, the next three implementation tasks are:
+
+1. Add failing M3 tests for GET AT 0/between-events/head/future and typed revision
+   errors using the event table in A07; finalize the new public result types.
+2. Replace latest-only entries with per-key immutable event chains and implement
+   binary-search historical reads while preserving all M2 behavior.
+3. Add deletion tombstones, ascending HISTORY, reinsertion and history-copy tests;
+   verify M3 and update learning/status before considering persistence.
+
+Known verification limits: overflow guard reviewed, not exhausted at runtime;
+allocation-failure injection and sanitizers deferred. No benchmark claims.

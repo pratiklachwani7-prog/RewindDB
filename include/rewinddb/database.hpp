@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <stdexcept>
@@ -30,16 +31,23 @@ private:
 // Single-thread confined, in-memory only. Returned entries own their bytes.
 class Database final {
 public:
+    static constexpr std::size_t max_key_bytes = 1024;
+    static constexpr std::size_t max_value_bytes = 1024 * 1024;
+
     Database() = default;
     Database(const Database&) = delete;
     Database& operator=(const Database&) = delete;
     Database(Database&&) = delete;
     Database& operator=(Database&&) = delete;
 
+    [[nodiscard]] Revision put(std::string_view key, std::string_view value);
     [[nodiscard]] std::optional<Entry> get(std::string_view key) const;
+    [[nodiscard]] std::optional<Revision> erase(std::string_view key);
+    [[nodiscard]] bool exists(std::string_view key) const;
     [[nodiscard]] Revision current_revision() const noexcept { return revision_; }
 
 private:
+    [[nodiscard]] Revision next_revision() const;
     std::unordered_map<std::string, Entry> entries_;
     Revision revision_{0};
 };

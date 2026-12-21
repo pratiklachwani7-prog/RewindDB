@@ -3,7 +3,7 @@
 A C++20 key-value database engine being developed toward persistent, revisioned
 time-travel queries. It implements its own core, without an underlying database.
 
-**Current checkpoint:** foundation and in-memory core under development. History,
+**Current checkpoint:** tested foundation and in-memory PUT/GET/DELETE/EXISTS core. History,
 disk persistence, recovery, snapshots, concurrency and an interactive CLI are
 planned milestones, not current features. No production-readiness claim.
 
@@ -69,3 +69,19 @@ authentication layer, encryption or durable storage in this checkpoint.
 No benchmark results exist yet. Planned storage format and crash guarantees are
 documented as design proposals, not tested implementation. No license grant has
 been selected; the repository starts private.
+
+## Working API example
+
+```cpp
+#include "rewinddb/database.hpp"
+
+rewinddb::Database db;
+auto first = db.put("theme", "dark"); // 1
+auto second = db.put("theme", "light"); // 2, overwrites current value
+auto entry = db.get("theme"); // Entry{"light", 2}
+auto deleted = db.erase("theme"); // 3
+bool present = db.exists("theme"); // false
+```
+
+The runnable example prints those revisions and exits nonzero if results differ.
+Historical `GET AT` is intentionally absent until M3; restarting loses all M2 data.
