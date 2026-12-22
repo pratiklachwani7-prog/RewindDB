@@ -1,5 +1,13 @@
 # Scope
 
+## Current final-mission review
+
+M1-M13 are implemented and verified; the dated sections below record historical
+authority. The final mission authorizes consolidated review and verified source
+publication. [Owner scope decisions](../verification/OWNER_ACCEPTANCE_REVIEW.md)
+and [M14/M15 authorization](../plans/FINAL_PHASE_PLAN.md) remain pending. PUBLIC
+source publication was explicitly approved; no GitHub Release is authorized.
+
 ## This execution
 
 - Complete requirements, feasibility, architecture and dependency-aware planning.

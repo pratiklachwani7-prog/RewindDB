@@ -32,6 +32,8 @@ Automation: [CI gates](#continuous-integration-and-reproducible-quality-gates),
 - Why: a working demonstration alone cannot show which promises were met.
 - RewindDB use: F01-F06 map to A01-A06 and public API test names.
 - Details: separate implementation, verification and owner acceptance states.
+  The [consolidated review](docs/verification/OWNER_ACCEPTANCE_REVIEW.md) records
+  evidence limits and owner decisions separately from implementation authority.
 - Trade-off: documentation costs time; traceable concise documents reduce rework.
 - Common mistakes: claiming all milestones complete because one test passes;
   duplicating status across many incompatible trackers.

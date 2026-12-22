@@ -16,6 +16,10 @@
 - Publication for the initial repository/commit is authorized by the current user.
   Future publication must follow the authorization in its own session.
 - Conventional Commits; inspect staged diff and secrets; never commit builds/data.
-- The current mission authorizes sequential M9-M13 local work and normal pushes
+- The previous mission authorized sequential M9-M13 local work and normal pushes
   after verification. The user explicitly approved PUBLIC publication. Preserve
   formal acceptance as pending and do not begin M14/M15 automatically.
+- The final mission authorizes the consolidated M1-M13 review and verified normal
+  source pushes. Read docs/verification/OWNER_ACCEPTANCE_REVIEW.md and
+  docs/plans/FINAL_PHASE_PLAN.md. M14/M15 implementation, formal acceptance and
+  GitHub Release publication remain distinct owner decisions; none is inferred.

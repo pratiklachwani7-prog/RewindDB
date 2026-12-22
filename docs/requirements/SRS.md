@@ -1,5 +1,9 @@
 # Software Requirements Specification
 
+Final-mission review: [requirements/evidence/owner decisions](../verification/OWNER_ACCEPTANCE_REVIEW.md).
+No requirement is waived by that review. M14/M15 implementation remains subject
+to explicit authorization; [proposed scope](../plans/FINAL_PHASE_PLAN.md).
+
 Current authorized extension: M9-M13 concurrency, full-history maintenance, real
 CLI, bounded benchmark evidence and automated checks. PUBLIC publication is now
 explicitly approved. Formal owner acceptance remains pending independently.

@@ -1,5 +1,9 @@
 # RewindDB roadmap
 
+The final mission's [consolidated owner review](docs/verification/OWNER_ACCEPTANCE_REVIEW.md)
+is prepared. [M14/M15 implementation scope](docs/plans/FINAL_PHASE_PLAN.md) awaits
+explicit authorization; source verification does not constitute owner acceptance.
+
 Dependency-aware sequence; only one implementation milestone active at a time.
 Acceptance evidence, not code presence, controls milestone state.
 
@@ -14,7 +18,7 @@ Acceptance evidence, not code presence, controls milestone state.
 | M7 Snapshots | Validated history-preserving checkpoints, full WAL retained | M6 verified | Verified locally; owner acceptance pending |
 | M8 Index evaluation | Bounded baseline/candidate measurement, transparent hash lookup | M7 verified | Verified locally; owner acceptance pending |
 | M9 Concurrency | Shared reads, serialized mutations, race tests | M8 | Verified locally; owner acceptance pending |
-| M10 Maintenance | Compaction and explicit retention | M9 | Verified locally; owner acceptance pending |
+| M10 Maintenance | Full-history redundant-checkpoint reclamation; retention deferred | M9 | Verified locally; owner scope/acceptance pending |
 | M11 CLI | Interactive documented commands and encoded binary input | M10 | Verified locally; owner acceptance pending |
 | M12 Benchmarks | Bounded measured performance/resource report | M11 | Verified locally; owner acceptance pending |
 | M13 CI hardening | Sanitizers/static analysis/platform matrix | M12 | Verified locally; owner acceptance pending |

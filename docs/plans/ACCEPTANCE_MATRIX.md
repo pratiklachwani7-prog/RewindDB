@@ -11,13 +11,17 @@
 | M6 | A08-A09, every tail offset, evidence-preserving repair, process kills | F08-F10,N03 | Verified locally; owner acceptance pending |
 | M7 | A10, snapshot/WAL conflicts, truncation, publication fault/kills | F11 | Verified locally; owner acceptance pending |
 | M8 | Raw baseline/candidate trials and linear-model historical equivalence after rebuild | N04 | Verified locally; owner acceptance pending |
-| M9 | A11, linearization evidence, supported race detector | F12 | Planned |
-| M10 | A12 and interrupted compaction preservation | F13,N06 | Planned |
-| M11 | CLI transcript suite and command documentation | F14 | Planned |
-| M12 | Actual latency/memory/storage/recovery measurements | N04-N06 | Planned |
-| M13 | Required hosted checks green for release candidate | N07,N11 | Planned |
+| M9 | A11, linearization evidence, supported race detector | F12 | Verified; owner acceptance pending |
+| M10 | A12 and interrupted maintenance preservation; redundant snapshot reclamation only | F13,N06 | Verified bounded scope; owner scope/acceptance pending |
+| M11 | CLI transcript suite and command documentation | F14 | Verified; owner acceptance pending |
+| M12 | Actual latency/memory/storage/recovery measurements | N04-N06 | Verified bounded measurements; owner acceptance pending |
+| M13 | Six hosted checks green on exact published source SHA; release candidate not yet prepared | N07,N11 | Verified; owner acceptance pending |
 | M14 | Examples/claims/link/length review | N09 | Planned |
 | M15 | All required gates, clean reproducibility, explicit release review | All | Planned |
 
 Passing tests establish verification of the implemented scope, not acceptance of
 future work. Initial owner acceptance remains pending the delivered checkpoint.
+
+See the [consolidated M1-M13 owner review](../verification/OWNER_ACCEPTANCE_REVIEW.md)
+for per-milestone evidence, unperformed checks and decisions. M14/M15 remain
+unstarted pending the [specific implementation authorization](FINAL_PHASE_PLAN.md).

@@ -1,11 +1,20 @@
 # Continuation checkpoint
 
+## Final mission owner checkpoint
+
+Read the [consolidated acceptance review](docs/verification/OWNER_ACCEPTANCE_REVIEW.md)
+and [specific final-phase scope](docs/plans/FINAL_PHASE_PLAN.md). Next action is one
+consolidated owner decision on M1-M13 acceptance/scope and separate M14/M15
+implementation authorization. No such response is recorded yet. Preserve all
+Pending labels. Review documentation publication is authorized; GitHub Release
+publication still needs its own explicit candidate decision. No M14/M15 work begun.
+
 <!-- CURRENT_CHECKPOINT -->
 ## Current continuation checkpoint
 
 M1-M13 implemented and locally verified; formal owner acceptance pending. Debug/Release 26/26 registrations each. M9-M13 published; all implementation CI runs green, including ASan/UBSan and actual TSan concurrency.
 
-Current authority: sequential M9-M13, including verified normal pushes. Public publication explicitly approved; no force push or visibility change.
+Current authority: final acceptance review and verified normal source pushes; M14/M15 implementation awaits authorization. Public publication explicitly approved; no force push or visibility change.
 
 Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: owner review, then separately authorized M14/M15.
 <!-- /CURRENT_CHECKPOINT -->
