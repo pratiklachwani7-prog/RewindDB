@@ -2,6 +2,9 @@
 #include <algorithm>
 #include <chrono>
 #include <iostream>
+#include <barrier>
+#include <mutex>
+#include <thread>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -78,6 +81,79 @@ int main() {
         checkpoint += ".snapshot";
         cout << "wal_size," << filesystem::file_size(path) << ",bytes\n";
         cout << "snapshot_size," << filesystem::file_size(checkpoint) << ",bytes\n";
+        {
+            PersistentDatabase disk(path);
+            const auto compacted = disk.compact();
+            cout << "compact," << compacted.elapsed_us << ",us/maintenance\n";
+            cout << "compact_before," << compacted.before_bytes << ",bytes\n";
+            cout << "compact_after," << compacted.after_bytes << ",bytes\n";
+            if (!compacted.removed_snapshot || compacted.before_bytes <= compacted.after_bytes)
+                throw runtime_error("maintenance did not reclaim redundant checkpoint");
+        }
+        cout << "open_after_compact," << time_us(5, opens) << ",us/open\n";
+        cout << "wal_bytes_per_event," << static_cast<double>(filesystem::file_size(path)) / 512.0 << ",bytes/event\n";
+        auto deletes = [&](auto& db) {
+            for (size_t i = 0; i < 32; ++i) (void)db.put(keys[i], string(64, 'd'));
+            return time_us(32, [&] {
+                for (size_t i = 0; i < 32; ++i) {
+                    const auto revision = db.erase(keys[i]);
+                    if (!revision || *revision != i + 33) throw runtime_error("DELETE workload revision mismatch");
+                }
+            });
+        };
+        {
+            Database deleting;
+            cout << "delete_memory," << deletes(deleting) << ",us/op\n";
+            if (deleting.get(keys[0]) || deleting.history(keys[0]).size() != 2)
+                throw runtime_error("memory DELETE discarded history");
+        }
+        {
+            PersistentDatabase deleting(directory.path / "deletes.wal");
+            cout << "delete_wal," << deletes(deleting) << ",us/op\n";
+            if (deleting.get(keys[0]) || deleting.history(keys[0]).size() != 2)
+                throw runtime_error("persistent DELETE discarded history");
+        }
+        auto mixed = [&](auto& db) {
+            const string anchor(64, 'a');
+            (void)db.put(anchor, string(64, 'v'));
+            barrier start(5);
+            mutex failure_mutex;
+            exception_ptr failure;
+            vector<jthread> threads;
+            auto guarded = [&](auto action) {
+                start.arrive_and_wait();
+                try { action(); }
+                catch (...) { lock_guard lock(failure_mutex); if (!failure) failure = current_exception(); }
+            };
+            const auto begin = Clock::now();
+            for (size_t writer = 0; writer < 2; ++writer) threads.emplace_back([&, writer] {
+                guarded([&] {
+                    for (size_t i = 0; i < 32; ++i) (void)db.put(keys[writer * 32 + i], string(64, 'c'));
+                });
+            });
+            for (int reader = 0; reader < 2; ++reader) threads.emplace_back([&] {
+                guarded([&] {
+                    for (int i = 0; i < 128; ++i) {
+                        const auto value = db.get(anchor);
+                        if (!value || value->value != string(64, 'v')) throw runtime_error("mixed read mismatch");
+                    }
+                });
+            });
+            start.arrive_and_wait();
+            threads.clear();
+            const auto elapsed = chrono::duration<double>(Clock::now() - begin).count();
+            if (failure) rethrow_exception(failure);
+            if (db.current_revision() != 65) throw runtime_error("mixed write count mismatch");
+            return 320.0 / elapsed;
+        };
+        {
+            Database shared;
+            cout << "mixed_memory," << mixed(shared) << ",operations/s\n";
+        }
+        {
+            PersistentDatabase shared(directory.path / "mixed.wal");
+            cout << "mixed_wal," << mixed(shared) << ",operations/s\n";
+        }
 #ifdef _WIN32
         PROCESS_MEMORY_COUNTERS usage{};
         if (!GetProcessMemoryInfo(GetCurrentProcess(), &usage, sizeof(usage)))

@@ -20,6 +20,7 @@ Measurement: [bounded benchmarking](#bounded-benchmarks-and-transparent-hash-loo
 Concurrent access: [locking and lifetime](#shared-locks-linearizability-and-close).
 Maintenance: [full-history compaction](#full-history-retention-and-redundant-checkpoints).
 Developer interface: [safe command parsing](#bounded-cli-parsing-and-binary-representation).
+Performance: [mixed throughput](#mixed-throughput-write-amplification-and-variability).
 
 ## SDLC and traceability
 
@@ -380,3 +381,21 @@ Developer interface: [safe command parsing](#bounded-cli-parsing-and-binary-repr
   empty value versus a missing key? Why bound allocation before tokenization?
 - Resources: [real transcript tests](scripts/cli_checks.py),
   [entry point](src/cli_main.cpp).
+
+## Mixed throughput, write amplification and variability
+
+- Category: Performance engineering. Priority: HIGH. Status: Not Started.
+- Explanation: throughput counts completed operations per second; latency times
+  individual work. A mixed workload needs its read/write proportions stated.
+- Why: aggregate reads+writes cannot be presented as durable writes per second.
+- Used: [M12 benchmark](benchmarks/bounded.cpp), [report](docs/benchmarks/M12_REPORT.md).
+- Details: 2 readers/2 writers, barrier, bounded counts, native sync preserved;
+  report min/median/max of trial means, process peak memory and bytes/event.
+- Trade-offs: full-state candidate copying adds work as history grows; removing
+  redundant snapshot bytes avoids history loss but cannot shrink canonical WAL.
+- Mistakes: p95 from three means, ignoring thread startup, comparing different
+  durability settings, attributing warm-cache phase differences to an optimization.
+- Interview questions: Latency versus throughput? What is write amplification?
+  Why report workload mix? How can locking limit scaling despite more threads?
+- Resources: [raw trials](docs/benchmarks/M12_CURRENT.csv),
+  [summary tool](scripts/summarize_benchmark.py).

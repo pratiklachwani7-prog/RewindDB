@@ -3,11 +3,11 @@
 <!-- CURRENT_CHECKPOINT -->
 ## Current continuation checkpoint
 
-M1-M11 implemented and locally verified; formal owner acceptance pending. Debug/Release 24/24 registrations each. M9/M10 published with four hosted jobs green each; M11 push pending.
+M1-M12 implemented and locally verified; formal owner acceptance pending. Debug/Release 24/24 registrations each. M9-M11 published with four hosted jobs green each; M12 push pending.
 
 Current authority: sequential M9-M13, including verified normal pushes. Public publication explicitly approved; no force push or visibility change.
 
-Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M12.
+Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M13.
 <!-- /CURRENT_CHECKPOINT -->
 
 As of 2026-12-22. Independent C++20 project in the supplied existing folder.
@@ -18,10 +18,10 @@ As of 2026-12-22. Independent C++20 project in the supplied existing folder.
 | Feasibility | Tools/resources inspected; real C++20 Debug and Release builds passed |
 | Architecture | Transparent hash/version-chain index, native WAL ownership/sync, strict replay, evidence-preserving repair, full-history checkpoints |
 | Planning | Explicit sequential M9-M13 authorization; PUBLIC publication approved |
-| Implementation | M1-M11 locally verified; formal acceptance pending |
+| Implementation | M1-M12 locally verified; formal acceptance pending |
 | Verification | Debug 24/24; Release 24/24; examples passed |
 | Formal acceptance | No milestone accepted by owner yet |
-| Publication | M9/M10 published with four hosted jobs green each; M11 push pending. |
+| Publication | M9-M11 published with four hosted jobs green each; M12 push pending. |
 
 The persistent engine preserves historical values and tombstones across reopen,
 native WAL synchronization, controlled process crashes, explicit tail repair and

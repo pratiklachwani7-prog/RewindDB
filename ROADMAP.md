@@ -16,7 +16,7 @@ Acceptance evidence, not code presence, controls milestone state.
 | M9 Concurrency | Shared reads, serialized mutations, race tests | M8 | Verified locally; owner acceptance pending |
 | M10 Maintenance | Compaction and explicit retention | M9 | Verified locally; owner acceptance pending |
 | M11 CLI | Interactive documented commands and encoded binary input | M10 | Verified locally; owner acceptance pending |
-| M12 Benchmarks | Bounded measured performance/resource report | M11 | Planned |
+| M12 Benchmarks | Bounded measured performance/resource report | M11 | Verified locally; owner acceptance pending |
 | M13 CI hardening | Sanitizers/static analysis/platform matrix | M12 | Planned |
 | M14 Portfolio | Verified examples, architecture and measured claims | M13 | Planned |
 | M15 Release | Reproducibility, acceptance review and versioned delivery | M14 | Planned |

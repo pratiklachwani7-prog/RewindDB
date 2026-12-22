@@ -57,3 +57,17 @@ Tests include space paths, escapes, empty/binary values, historical deletion,
 reopening, malformed arity/quotes/hex/numbers, oversized lines, interactive mode,
 EOF and preserving an existing unrelated file. [Grammar](../architecture/CLI.md).
 Debug/Release each passed 24/24, and both examples passed in both builds.
+
+M11 published `b9f6333`, remote SHA matched. Hosted run recorded in the next
+checkpoint after completion.
+
+## M12 performance evidence
+
+Extended the existing optional benchmark for DELETE, 2-reader/2-writer mixed
+throughput, maintenance time/size/reopen and bytes/event. Three sequential fresh
+Release processes produced [raw measurements](../benchmarks/M12_CURRENT.csv) and
+[min/median/max report](../benchmarks/M12_REPORT.md). Dataset checksums, WAL/snapshot
+sizes and retained history match across runs. No artificial timing thresholds or
+invented percentiles. Original M8 evidence preserved; no M12 engine optimization.
+Warm-cache ordered phases limit causality; repeated same-WAL open variation is
+explicitly disclosed rather than claimed as compaction speedup. Sync remains on.
