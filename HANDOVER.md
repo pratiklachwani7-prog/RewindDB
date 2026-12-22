@@ -1,14 +1,14 @@
 # Continuation checkpoint
 
-M1-M14 implemented and locally verified; hosted status: M14 exact-SHA CI pending.
+M1-M14 verified; M15 candidate engineering locally verified, final release gate blocked. Hosted status: M14 six jobs passed; M15 exact-SHA hosted qualification pending.
 
 M14 and conditional M15 candidate engineering authorized; all owner acceptance pending. No Release, tag, asset or license approval.
 
-Read [current status](PROJECT_STATUS.md), [latest evidence](docs/verification/M14_PORTFOLIO.md),
+Read [current status](PROJECT_STATUS.md), [latest evidence](docs/verification/M15_CANDIDATE.md),
 [owner review](docs/verification/OWNER_ACCEPTANCE_REVIEW.md) and
 [approved plan](docs/plans/FINAL_PHASE_PLAN.md).
 
-Next: finish M14 hosted qualification, record entry gates, then implement authorized M15.
+Next: owner review of M1-M15 recommendations, unresolved scope/certification decisions and separate release/license decision.
 Preserve acceptance Pending until an explicit owner response. Use normal pushes;
 compare local/remote main and check exact-SHA CI. No automatic storage repair,
 history pruning, destructive Git, release publication or license choice.

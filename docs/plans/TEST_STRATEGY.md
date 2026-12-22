@@ -1,5 +1,11 @@
 # Test strategy
 
+M15 runs `scripts/check_install.py <build> --config Debug|Release` after each clean
+normal build/full CTest, separately to avoid recursive builds. It exercises public
+installed targets from a moved space-containing prefix, native history/reopen and
+the linked CLI adapter, installed/packaged CLI replay, complete-manifest removal
+with unrelated sentinel and owned fixture cleanup. All 28 CTest cases remain.
+
 M14 adds `example.history` (compiled README snippet) and `portfolio.replay` (exact
 real CLI output, owned fixture and reference session). The original 26 registrations
 remain; full suite now has 28. No original behavior check or warning is weakened.

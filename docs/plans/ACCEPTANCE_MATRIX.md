@@ -16,12 +16,13 @@
 | M11 | CLI transcript suite and command documentation | F14 | Verified; owner acceptance pending |
 | M12 | Actual latency/memory/storage/recovery measurements | N04-N06 | Verified bounded measurements; owner acceptance pending |
 | M13 | Six hosted checks green on exact published source SHA; release candidate not yet prepared | N07,N11 | Verified; owner acceptance pending |
-| M14 | Compiled snippet, real CLI replay, claims/link/length review | N09 | Locally verified; hosted checkpoint pending; owner acceptance pending |
-| M15 | All required gates, clean reproducibility, explicit release review | All | Planned |
+| M14 | Compiled snippet, real CLI replay, claims/link/length review; six exact-SHA jobs | N09 | Verified; owner acceptance pending |
+| M15 | Clean candidate build/install/consumer/ZIP/removal, owner release gates | All | Local candidate checks passed; hosted pending; final release gate blocked |
 
 Passing tests establish verification of the implemented scope, not acceptance of
 future work. Initial owner acceptance remains pending the delivered checkpoint.
 
 See the [consolidated M1-M13 owner review](../verification/OWNER_ACCEPTANCE_REVIEW.md)
-for per-milestone evidence, unperformed checks and decisions. M14/M15 remain
-subject to the [recorded final-phase authority and checkpoint](FINAL_PHASE_PLAN.md).
+for per-milestone evidence, unperformed checks and decisions. M14/M15 follow the
+[recorded final-phase authority and checkpoint](FINAL_PHASE_PLAN.md); final release
+acceptance is tracked in the [candidate matrix](../release/ACCEPTANCE_MATRIX.md).

@@ -1,5 +1,10 @@
 # Security and data integrity
 
+M15 candidate packaging performs install/extract/removal only in fresh owned
+temporary directories; the complete removal manifest must stay within the prefix.
+No privileged installer, binary upload or license grant is supplied. See the
+[candidate limits and remaining claim gates](../release/KNOWN_LIMITATIONS.md).
+
 M9-M13 is a local library with synchronized instance operations. It has no listener, authentication,
 authorization, encryption or security boundary between callers.
 Treat all keys and values as arbitrary binary bytes and never execute their content.

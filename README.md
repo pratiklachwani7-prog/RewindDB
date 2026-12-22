@@ -5,10 +5,10 @@ DELETE events receive global revisions; callers can read an earlier value or
 inspect its immutable history. This is an **experimental educational project**.
 Formal owner acceptance is pending; no release or license grant has been selected.
 
-Current checkpoint: M1-M14 implemented and locally verified; hosted status: M14 exact-SHA CI pending.
+Current checkpoint: M1-M14 verified; M15 candidate engineering locally verified, final release gate blocked. Hosted status: M14 six jobs passed; M15 exact-SHA hosted qualification pending.
 M14 and conditional M15 candidate engineering authorized; all owner acceptance pending. No Release, tag, asset or license approval.
 [Status](PROJECT_STATUS.md), [owner review](docs/verification/OWNER_ACCEPTANCE_REVIEW.md),
-[final-phase plan](docs/plans/FINAL_PHASE_PLAN.md), [latest evidence](docs/verification/M14_PORTFOLIO.md).
+[final-phase plan](docs/plans/FINAL_PHASE_PLAN.md), [latest evidence](docs/verification/M15_CANDIDATE.md).
 
 ## Implemented capabilities
 
@@ -133,6 +133,10 @@ records decisions still needed. Public source availability implies no license gr
 
 ## Engineering navigation
 
+- Experimental candidate: [build/install](docs/release/BUILD_AND_INSTALL.md),
+  [version policy](docs/release/VERSION_POLICY.md), [notes](docs/release/RELEASE_NOTES.md),
+  [known limits](docs/release/KNOWN_LIMITATIONS.md), [final report](docs/release/FINAL_REPORT.md),
+  [release acceptance matrix](docs/release/ACCEPTANCE_MATRIX.md).
 - [Portfolio guide and real CLI session](docs/portfolio/PORTFOLIO.md).
 - [Requirements](docs/requirements/SRS.md), [criteria](docs/requirements/ACCEPTANCE_CRITERIA.md), [scope](docs/requirements/SCOPE.md).
 - [Architecture](docs/architecture/ARCHITECTURE.md), [API](docs/architecture/API_DESIGN.md), [data structures](docs/architecture/DATA_STRUCTURES.md).

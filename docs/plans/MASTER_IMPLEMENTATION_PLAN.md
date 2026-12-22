@@ -1,5 +1,11 @@
 # Master implementation plan
 
+Current extension: explicit M14 and conditional M15 experimental candidate authority
+is recorded in the [final-phase plan](FINAL_PHASE_PLAN.md). M14 is verified on
+`3d1727d`; [M15 entry/design](M15_ENGINEERING.md) distinguishes candidate work from
+unresolved formal acceptance/release/licensing gates. Earlier authority below is
+historical; no formal acceptance or release publication is inferred.
+
 M9-M13 continuation is explicitly authorized, including verified normal pushes.
 The user explicitly approved PUBLIC visibility. Reviewed sequential execution:
 [M9-M13 plan](M9_M13_EXECUTION.md); [current evidence](../verification/M9_M13_DELIVERY.md).

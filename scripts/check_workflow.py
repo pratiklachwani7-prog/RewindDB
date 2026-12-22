@@ -17,7 +17,8 @@ if not uses or any(not re.fullmatch(r"actions/checkout@[0-9a-f]{40}", action) fo
 required = ["persist-credentials: false", "fetch-depth: 0", "windows-latest", "ubuntu-latest",
             "Debug", "Release", "--parallel 1", "ctest --test-dir build", "--output-on-failure",
             "scripts/check_docs.py", "scripts/scan_secrets.py --history", "scripts/check_workflow.py",
-            "REWINDDB_SANITIZER=address", "REWINDDB_SANITIZER=thread", "scripts/probe_tsan.py"]
+            "REWINDDB_SANITIZER=address", "REWINDDB_SANITIZER=thread", "scripts/probe_tsan.py",
+            "scripts/check_install.py build --config"]
 for token in required:
     if token not in text:
         raise SystemExit(f"Workflow policy missing: {token}")

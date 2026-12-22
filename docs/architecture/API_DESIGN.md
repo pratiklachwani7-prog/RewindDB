@@ -1,5 +1,10 @@
 # Public API
 
+M15 packages the static API as `RewindDB::rewinddb` and the CLI adapter as
+`RewindDB::rewinddb_cli_support`. Public installed-consumer tests exercise history,
+snapshot/reopen/maintenance and the CLI adapter after prefix relocation. See
+[build/install](../release/BUILD_AND_INSTALL.md); no engine API/format change.
+
 The authorized public testing seam is `rewinddb::Database`. Tests and the example
 call this exact API; no tests inspect the map or global counter directly.
 

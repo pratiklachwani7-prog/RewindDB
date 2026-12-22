@@ -5,8 +5,9 @@
 M1-M13 are implemented and verified; the dated sections below record historical
 authority. The final mission authorizes consolidated review and verified source
 publication. [Owner scope decisions](../verification/OWNER_ACCEPTANCE_REVIEW.md)
-and [M14/M15 authorization](../plans/FINAL_PHASE_PLAN.md) remain pending. PUBLIC
-source publication was explicitly approved; no GitHub Release is authorized.
+remain pending. [M14 and conditional M15 candidate work](../plans/FINAL_PHASE_PLAN.md)
+are now explicitly authorized. PUBLIC source publication was explicitly approved;
+no GitHub Release, tag, binary upload or license choice is authorized.
 
 ## This execution
 

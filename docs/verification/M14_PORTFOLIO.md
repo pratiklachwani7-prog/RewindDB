@@ -38,5 +38,15 @@ and both portfolio replays passed. README build commands were executed locally;
 CI repeats platform-specific procedures. Hosted exact-SHA qualification follows
 the implementation commit. Learning count: 24, all Not Started; no split required.
 
+## Hosted checkpoint and M15 entry
+
+Published `3d1727de51c7faae0df3e75e5a42c8164f63c7ab`; local/remote SHA matched.
+[Run 51149664670](https://github.com/pratiklachwani7-prog/RewindDB/actions/runs/51149664670)
+passed all six jobs: Windows/Ubuntu Debug/Release, ASan/UBSan and TSan. The TSan
+instrumented-test step executed. M14 implementation checkpoint is verified, while
+formal owner acceptance stays Pending. Explicit conditional M15 authority is
+recorded in the plan. These engineering entry gates are satisfied; final release
+acceptance remains blocked on owner decisions and candidate-specific checks.
+
 M1-M13 recommendation remains evidence-based and pending owner decision; the
 [review](OWNER_ACCEPTANCE_REVIEW.md) preserves unperformed certifications.

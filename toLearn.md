@@ -24,6 +24,7 @@ Performance: [mixed throughput](#mixed-throughput-write-amplification-and-variab
 Automation: [CI gates](#continuous-integration-and-reproducible-quality-gates),
 [sanitizer limits](#sanitizers-and-supported-runtime-probes).
 Presentation: [executable documentation](#executable-documentation-and-evidence-based-claims).
+Delivery: [relocatable packages](#relocatable-packages-and-candidate-acceptance).
 
 ## SDLC and traceability
 
@@ -459,3 +460,24 @@ Presentation: [executable documentation](#executable-documentation-and-evidence-
   from replay? Which evidence supports a durability claim?
 - Resources: [portfolio](docs/portfolio/PORTFOLIO.md),
   [replay](scripts/verify_portfolio.py), [M14 report](docs/verification/M14_PORTFOLIO.md).
+
+## Relocatable packages and candidate acceptance
+
+- Category: Release engineering/CMake. Priority: HIGH. Status: Not Started.
+- Explanation: exported targets carry include paths, language and dependencies;
+  a separate consumer proves installation works without the source checkout.
+- Why: successful in-tree compilation can hide missing installed headers/libraries
+  and absolute paths that fail after moving the install prefix.
+- RewindDB use: static targets, Threads discovery, exact-version metadata, owned
+  install/relocate/consume/ZIP checks and manifest-constrained removal.
+- Details: build compatibility version and candidate label have distinct purposes;
+  repeatable build steps are not evidence of bit-identical binaries or signing.
+- Trade-offs: static archives simplify this preview but remain compiler/runtime/
+  architecture dependent. An isolated removal check is not a system uninstaller.
+- Common mistakes: exporting source paths, forgetting transitive dependencies,
+  deleting unchecked manifest paths, equating a candidate with owner acceptance.
+- Interview questions: BUILD_INTERFACE versus INSTALL_INTERFACE? Why consume from
+  a moved prefix? How do you safely remove a staged install? Which gates precede
+  a release? Does a green workflow select a license or authorize publication?
+- Resources: [candidate ADR](docs/adr/004-experimental-candidate.md),
+  [installation](docs/release/BUILD_AND_INSTALL.md), [check](scripts/check_install.py).

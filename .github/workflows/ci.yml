@@ -24,6 +24,8 @@ jobs:
         run: cmake --build build --config ${{ matrix.config }} --parallel 1
       - name: Test
         run: ctest --test-dir build -C ${{ matrix.config }} --output-on-failure
+      - name: Isolated installed consumer and local candidate
+        run: python scripts/check_install.py build --config ${{ matrix.config }}
       - name: Example (Linux)
         if: runner.os == 'Linux'
         run: ./build/rewinddb_example

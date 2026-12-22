@@ -1,5 +1,10 @@
 # M13 automated quality gates
 
+M15 extends normal Windows/Linux Debug/Release jobs with `check_install.py`: owned
+prefix installation, fresh external consumer, relocation, local ZIP and confined
+removal. No binary upload step or release permission is added. Sanitizer jobs
+retain the full engine/CLI/portfolio suite, with no distribution packaging claim.
+
 Workflow: [.github/workflows/ci.yml](../../.github/workflows/ci.yml).
 All commands run from checkout root. Checkout is pinned to a reviewed immutable
 commit, credentials are not persisted, history depth is zero for historical
