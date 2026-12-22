@@ -4,7 +4,12 @@
 namespace rewinddb {
 using namespace std;
 namespace detail { class File; }
-enum class IoStage { write, sync };
+enum class IoStage { write, sync, after_sync };
+struct RecoveryReport {
+    Revision head;
+    uint64_t valid_bytes;
+    bool incomplete_tail;
+};
 struct IoOptions {
     function<void(IoStage)> hook;
     size_t max_write_chunk{65536};
@@ -13,6 +18,8 @@ class PersistentDatabase final {
 public:
     explicit PersistentDatabase(const filesystem::path& path, IoOptions options = {});
     ~PersistentDatabase();
+    static RecoveryReport inspect(const filesystem::path& path);
+    static RecoveryReport repair_tail(const filesystem::path& path, const filesystem::path& evidence);
     PersistentDatabase(const PersistentDatabase&) = delete;
     PersistentDatabase& operator=(const PersistentDatabase&) = delete;
     Revision put(string_view key, string_view value);

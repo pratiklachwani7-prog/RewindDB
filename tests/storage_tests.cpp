@@ -137,9 +137,49 @@ void wal() {
               "unacknowledged complete record may be recovered; absent append stays absent");
     }
 }
+void recovery() {
+    Fixture fixture;
+    const auto path = fixture.root / "recovery.wal";
+    Database source;
+    (void)source.put("a", "one");
+    (void)source.put("b", "x");
+    (void)source.erase("a");
+    source.save(path);
+    const auto report = PersistentDatabase::inspect(path);
+    check(report.head == 3 && !report.incomplete_tail, "inspect valid committed history");
+    const auto size = fs::file_size(path);
+    const auto frame = storage::encode({"a", {4, VersionKind::put, "reborn"}});
+    for (size_t cut = 1; cut < frame.size(); ++cut) {
+        const auto partial = fixture.root / ("partial-" + to_string(cut));
+        fs::copy_file(path, partial);
+        { ofstream out(partial, ios::binary | ios::app); out.write(frame.data(), static_cast<streamsize>(cut)); }
+        error(storage::Code::incomplete_tail, [&] { PersistentDatabase db(partial); });
+        check(fs::file_size(partial) == size + cut, "strict open must not truncate");
+        const auto inspected = PersistentDatabase::inspect(partial);
+        check(inspected.head == 3 && inspected.valid_bytes == size && inspected.incomplete_tail,
+              "inspect identifies the exact valid committed prefix");
+        const auto backup = fixture.root / ("evidence-" + to_string(cut));
+        const auto repaired = PersistentDatabase::repair_tail(partial, backup);
+        check(repaired.head == 3 && !repaired.incomplete_tail && fs::file_size(backup) == size + cut,
+              "repair preserves evidence and valid history");
+        check(!PersistentDatabase::repair_tail(partial, backup).incomplete_tail,
+              "repeated repair of a complete file is idempotent");
+        PersistentDatabase db(partial);
+        check(!db.get("a") && db.get_at("a", 1)->value == "one" && db.put("a", "new") == 4,
+              "repair retains tombstones, history and revision continuation");
+    }
+    const auto corrupt = fixture.root / "corrupt.wal";
+    fs::copy_file(path, corrupt);
+    { fstream out(corrupt, ios::binary | ios::in | ios::out); out.seekp(22); out.put('\x40'); }
+    error(storage::Code::corrupt, [&] { (void)PersistentDatabase::repair_tail(corrupt, fixture.root / "no-evidence"); });
+    check(!fs::exists(fixture.root / "no-evidence") && fs::file_size(corrupt) == size,
+          "complete corruption must never be repaired or truncated");
+    error(storage::Code::io, [&] { (void)PersistentDatabase::inspect(fixture.root / "absent"); });
+    check(!fs::exists(fixture.root / "absent"), "inspection never creates a missing file");
+}
 int main() {
     try {
-        golden(); persistence(); malformed(); wal();
+        golden(); persistence(); malformed(); wal(); recovery();
         Fixture fixture;
         const auto path = fixture.root / "live.wal";
         {

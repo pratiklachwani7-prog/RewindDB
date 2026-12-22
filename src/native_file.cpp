@@ -19,12 +19,12 @@ namespace rewinddb::detail {
 namespace {
 [[noreturn]] void io_error() { throw storage::StorageError(storage::Code::io, "Native file I/O failed"); }
 }
-File::File(const filesystem::path& path) {
+File::File(const filesystem::path& path, bool create) {
 #ifdef _WIN32
     HANDLE handle = CreateFileW(path.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ,
-                                nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
-    created_ = handle != INVALID_HANDLE_VALUE;
-    if (!created_) {
+                                nullptr, create ? CREATE_NEW : OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    created_ = create && handle != INVALID_HANDLE_VALUE;
+    if (handle == INVALID_HANDLE_VALUE && create) {
         const auto reason = GetLastError();
         if (reason != ERROR_FILE_EXISTS && reason != ERROR_ALREADY_EXISTS) {
             if (reason == ERROR_SHARING_VIOLATION)
@@ -41,9 +41,9 @@ File::File(const filesystem::path& path) {
     }
     handle_ = reinterpret_cast<intptr_t>(handle);
 #else
-    int handle = open(path.c_str(), O_RDWR | O_CREAT | O_EXCL, 0600);
-    created_ = handle >= 0;
-    if (handle < 0 && errno == EEXIST) handle = open(path.c_str(), O_RDWR);
+    int handle = open(path.c_str(), create ? O_RDWR | O_CREAT | O_EXCL : O_RDWR, 0600);
+    created_ = create && handle >= 0;
+    if (handle < 0 && create && errno == EEXIST) handle = open(path.c_str(), O_RDWR);
     if (handle < 0) io_error();
     if (flock(handle, LOCK_EX | LOCK_NB) != 0) {
         const auto reason = errno;
@@ -95,6 +95,16 @@ void File::sync(const IoOptions& options) {
     if (!FlushFileBuffers(reinterpret_cast<HANDLE>(handle_))) io_error();
 #else
     while (fsync(static_cast<int>(handle_)) != 0) { if (errno != EINTR) io_error(); }
+#endif
+}
+void File::truncate(uint64_t bytes) {
+#ifdef _WIN32
+    LARGE_INTEGER position{};
+    position.QuadPart = static_cast<LONGLONG>(bytes);
+    if (position.QuadPart < 0 || !SetFilePointerEx(reinterpret_cast<HANDLE>(handle_), position, nullptr, FILE_BEGIN) ||
+        !SetEndOfFile(reinterpret_cast<HANDLE>(handle_))) io_error();
+#else
+    if (ftruncate(static_cast<int>(handle_), static_cast<off_t>(bytes)) != 0) io_error();
 #endif
 }
 }

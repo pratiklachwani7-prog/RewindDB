@@ -52,3 +52,28 @@ the complete record reappears on reopen, consistent with uncertain acknowledgeme
 Review limitation: candidate copying is O(total history) per mutation. Sync checks
 OS-reported file-content synchronization, not physical power-loss certification
 or namespace durability on every filesystem. Data remains local, no hosted checks.
+
+## M6: crash recovery
+
+Added inspect and explicit repair_tail APIs with exclusive ownership. Inspection
+does not create missing files or mutate existing bytes. Default open rejects short
+tails. Repair validates the committed prefix, copies/syncs original evidence to a
+new non-overwritten path, then truncates/syncs to the exact verified boundary.
+Complete record corruption is never silently repaired. Repeated repair/open is
+idempotent and revision continuation preserves prior tombstones and binary data.
+
+Observed RED: recovery inspection not implemented. After implementation, every
+possible partial trailing-frame byte position is tested for strict refusal,
+read-only inspection and explicit evidence-preserving repair. Debug and Release
+20/20 registrations pass, including a separate process-kill test, plus examples.
+
+Owned children are killed at before-write, partial-write, after-sync/before-memory
+publication, and after-acknowledgement checkpoints. Reopening twice verifies the
+expected head/history; the partial case explicitly repairs first. A separately
+running child also verifies cross-process writer exclusion and lock release after
+termination. Python standard library orchestrates only temporary owned fixtures;
+Python is now needed for full tests, not for the database runtime.
+
+Review: no automatic repair, no scanning past corrupted records, no power-failure
+certification. A plausible short final frame is a repair candidate, not proof its
+length was never damaged; callers retain original bytes before choosing repair.

@@ -21,6 +21,13 @@ rewinddb_warnings(rewinddb_example)
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(crash_worker tests/crash_worker.cpp)
+    target_link_libraries(crash_worker PRIVATE rewinddb)
+    rewinddb_warnings(crash_worker)
+    find_program(REWINDDB_PYTHON NAMES python3 python REQUIRED)
+    add_test(NAME recovery.process_kill COMMAND ${REWINDDB_PYTHON}
+             ${CMAKE_CURRENT_SOURCE_DIR}/scripts/crash_checks.py $<TARGET_FILE:crash_worker>)
+    set_tests_properties(recovery.process_kill PROPERTIES TIMEOUT 60)
     add_executable(storage_tests tests/storage_tests.cpp)
     target_link_libraries(storage_tests PRIVATE rewinddb)
     rewinddb_warnings(storage_tests)

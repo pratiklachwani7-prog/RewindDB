@@ -1,6 +1,6 @@
 # Recovery and snapshots
 
-Planned M6-M7, not implemented in M2.
+M6 recovery is implemented and verified on Windows. Snapshot integration follows M7.
 
 ```mermaid
 flowchart TD
@@ -22,6 +22,13 @@ returns a typed recoverable-tail report, without truncating user bytes. Explicit
 repair may retain the validated prefix after preserving evidence. A checksum
 mismatch in a complete frame is corruption even if it is the last frame. Never
 scan forward for a convenient magic string or silently skip damaged records.
+
+Public APIs: `PersistentDatabase::inspect(path)` returns head, verified byte
+boundary and incomplete-tail flag under exclusive ownership without modifying
+the file. `repair_tail(path, evidence)` explicitly copies the original to a new
+evidence file, synchronizes it, then truncates/synchronizes the verified prefix.
+If evidence cannot be preserved, repair refuses. Missing files are never created
+by inspection/repair. Full-record corruption is refused without a backup/truncate.
 
 Snapshots contain format/version, head revision, retained-history floor, ordered
 key chains and integrity checks over all encoded content. Preserve tombstones and

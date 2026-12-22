@@ -14,6 +14,7 @@ Index: [SDLC](#sdlc-and-traceability), [TDD](#public-api-tdd),
 
 Storage continuation: [serialization](#binary-serialization-endianness-and-crc32).
 Native I/O: [WAL publication](#native-wal-ownership-and-commit-publication).
+Recovery: [controlled crash recovery](#recovery-prefixes-and-explicit-tail-repair).
 
 ## SDLC and traceability
 
@@ -265,3 +266,20 @@ Native I/O: [WAL publication](#native-wal-ownership-and-commit-publication).
   might a failed write appear after reopen? How do file locks outlive processes?
 - Resources: [WAL design](docs/architecture/WAL_DESIGN.md),
   [fault tests](tests/storage_tests.cpp).
+
+## Recovery prefixes and explicit tail repair
+
+- Category: Database/testing. Priority: HIGH. Status: Not Started.
+- Explanation: replay complete valid committed events; a short final frame is
+  different from a complete record with bad metadata/checksum.
+- Why: silently dropping damage can destroy historical evidence and state.
+- Used: [recovery API](src/persistent.cpp), [process harness](scripts/crash_checks.py).
+- Details: strict open preserves files; inspection reports a boundary; explicit
+  repair first saves/syncs original bytes. Repeat recovery must not duplicate events.
+- Trade-offs: strict refusal needs operator action but avoids guessing away data.
+- Mistakes: auto-truncating all errors, ignoring bad interior frames, testing only
+  graceful close, conflating process termination with physical power loss.
+- Interview questions: What distinguishes a short tail? Why keep evidence? Why
+  must replay be idempotent? What can SIGKILL/TerminateProcess tests establish?
+- Resources: [recovery design](docs/architecture/RECOVERY.md),
+  [worker](tests/crash_worker.cpp).
