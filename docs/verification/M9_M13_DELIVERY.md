@@ -1,0 +1,26 @@
+# M9-M13 engineering and publication evidence
+
+Baseline: main `38a15c5`, clean, origin correct. Remote main already matched the
+baseline before this execution. Repository ownership verified as pratiklachwani7-prog.
+Visibility PUBLIC; user explicitly approved public publication in response to the
+visibility question. No visibility change performed. Initial secret-pattern scan:
+156 unique historical blobs and 59 tracked blobs, zero findings. Pattern scans
+are basic hygiene, not exhaustive secret certification; matched values are never logged.
+
+Formal owner acceptance of M1 onward remains pending, independently of authorization.
+Focused sequential plan: [M9-M13](../plans/M9_M13_EXECUTION.md).
+
+## M9 concurrency
+
+RED: compiled lifecycle test failed `coordinated close not implemented`. A temporary
+missing current_revision definition was a link error, corrected before the actual
+behavioral RED. Added shared/exclusive synchronization, consistent publication,
+callback read ownership/reentry protection and coordinated idempotent close.
+Tests are bounded by barriers/promises rather than sleep-based scheduling guesses.
+Debug: 22/22 passed; Release verification recorded after completion below.
+Release also passed 22/22; both examples passed in both configurations. Initial
+hosted baseline run 51131207038 failed on MSVC _wfopen deprecation and Linux
+GCC attributed fclose-pointer warnings. Focused fix uses _wfopen_s only on MSVC
+and a named RAII closer everywhere, without weakening warnings or tests.
+TSan unsupported locally; no race-freedom certification inferred from bounded tests.
+See [contract](../architecture/CONCURRENCY.md).

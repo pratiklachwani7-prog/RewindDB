@@ -17,6 +17,7 @@ Native I/O: [WAL publication](#native-wal-ownership-and-commit-publication).
 Recovery: [controlled crash recovery](#recovery-prefixes-and-explicit-tail-repair).
 Checkpoints: [snapshot publication](#full-history-snapshots-and-atomic-replacement).
 Measurement: [bounded benchmarking](#bounded-benchmarks-and-transparent-hash-lookup).
+Concurrent access: [locking and lifetime](#shared-locks-linearizability-and-close).
 
 ## SDLC and traceability
 
@@ -323,3 +324,21 @@ Measurement: [bounded benchmarking](#bounded-benchmarks-and-transparent-hash-loo
   Why retain raw trials? Why can a snapshot make startup slower?
 - Resources: [raw results/report](docs/benchmarks/M8_REPORT.md),
   [comparison script](scripts/compare_benchmarks.py).
+
+## Shared locks, linearizability and close
+
+- Category: Concurrency/C++. Priority: HIGH. Status: Not Started.
+- Explanation: many readers share a lock; a writer excludes them while publishing
+  one valid state. Linearizability gives each completed operation a serial position.
+- Why: revisions, WAL order and history must agree when threads contend.
+- Used: [Database](src/database.cpp), [PersistentDatabase](src/persistent.cpp).
+- Details: wrapper lock precedes memory-state lock; copy results before releasing
+  ownership. close waits for active calls; join threads before object destruction.
+- Trade-offs: per-instance locks are simple but shared_mutex fairness is not
+  guaranteed. Sync latency holds the writer lock. Test hooks need explicit reentry rules.
+- Mistakes: nested public-lock acquisition, treating several calls as a transaction,
+  destroying an object still in use, claiming race freedom from one stress run.
+- Interview questions: Mutex versus shared_mutex? What is a linearization point?
+  Why define lock order? Why can close be synchronized while destruction still needs joins?
+- Resources: [contract](docs/architecture/CONCURRENCY.md),
+  [bounded tests](tests/concurrency_tests.cpp).

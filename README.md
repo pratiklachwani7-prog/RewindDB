@@ -1,13 +1,19 @@
 # RewindDB
 
+<!-- CURRENT_CHECKPOINT -->
+## Current continuation checkpoint
+
+M1-M9 implemented and locally verified; formal owner acceptance pending. Debug/Release 22/22 registrations each. Public publication approved; M9 push pending.
+
+Current authority: sequential M9-M13, including verified normal pushes. Public publication explicitly approved; no force push or visibility change.
+
+Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M10.
+<!-- /CURRENT_CHECKPOINT -->
+
 A C++20 key-value database engine being developed toward persistent, revisioned
 time-travel queries. It implements its own core, without an underlying database.
 
-**Current checkpoint:** M1-M8 implemented and locally verified on Windows: binary
-key/value operations, historical versions/tombstones, validated save/load, native
-WAL sync, explicit tail recovery, full-history snapshots and measured lookup
-improvements. Formal owner acceptance remains pending. Concurrency, compaction
-and an interactive CLI remain planned. No production-readiness claim.
+**Current checkpoint:** M1-M9 implemented and locally verified; formal owner acceptance pending. Debug/Release 22/22 registrations each. Public publication approved; M9 push pending.
 
 ## Build locally
 

@@ -4,7 +4,7 @@
 
 namespace rewinddb::storage {
 using namespace std;
-enum class Code { io, corrupt, unsupported, incomplete_tail, locked, failed };
+enum class Code { io, corrupt, unsupported, incomplete_tail, locked, failed, closed };
 class StorageError final : public runtime_error {
 public:
     StorageError(Code code, const char* message) : runtime_error(message), code_(code) {}

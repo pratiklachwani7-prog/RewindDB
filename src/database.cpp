@@ -3,11 +3,13 @@
 #include <algorithm>
 #include <iterator>
 #include <limits>
+#include <mutex>
 #include <utility>
 
 using namespace std;
 
 namespace rewinddb {
+Revision Database::current_revision() const { shared_lock lock(mutex_); return revision_; }
 namespace {
 
 void validate_key(string_view key) {
@@ -33,6 +35,7 @@ Revision Database::next_revision() const {
 }
 
 Revision Database::put(string_view key, string_view value) {
+    unique_lock lock(mutex_);
     validate_key(key);
     if (value.size() > max_value_bytes) {
         throw Error(ErrorCode::value_too_large, "Value exceeds 1048576 bytes");
@@ -53,6 +56,7 @@ Revision Database::put(string_view key, string_view value) {
 }
 
 optional<Entry> Database::get(string_view key) const {
+    shared_lock lock(mutex_);
     validate_key(key);
     const auto found = entries_.find(key);
     if (found == entries_.end()) {
@@ -62,6 +66,7 @@ optional<Entry> Database::get(string_view key) const {
 }
 
 optional<Revision> Database::erase(string_view key) {
+    unique_lock lock(mutex_);
     validate_key(key);
     const auto found = entries_.find(key);
     if (found == entries_.end() || found->second.back().kind == VersionKind::tombstone) {
@@ -74,6 +79,7 @@ optional<Revision> Database::erase(string_view key) {
 }
 
 optional<Entry> Database::get_at(string_view key, Revision revision) const {
+    shared_lock lock(mutex_);
     validate_key(key);
     if (revision > revision_) {
         throw Error(ErrorCode::invalid_revision, "Requested revision exceeds database head");
@@ -94,12 +100,14 @@ optional<Entry> Database::get_at(string_view key, Revision revision) const {
 }
 
 bool Database::exists(string_view key) const {
+    shared_lock lock(mutex_);
     validate_key(key);
     const auto found = entries_.find(key);
     return found != entries_.end() && found->second.back().kind == VersionKind::put;
 }
 
 vector<Version> Database::history(string_view key) const {
+    shared_lock lock(mutex_);
     validate_key(key);
     const auto found = entries_.find(key);
     if (found == entries_.end()) {

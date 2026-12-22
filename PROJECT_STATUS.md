@@ -1,5 +1,15 @@
 # Project status
 
+<!-- CURRENT_CHECKPOINT -->
+## Current continuation checkpoint
+
+M1-M9 implemented and locally verified; formal owner acceptance pending. Debug/Release 22/22 registrations each. Public publication approved; M9 push pending.
+
+Current authority: sequential M9-M13, including verified normal pushes. Public publication explicitly approved; no force push or visibility change.
+
+Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M10.
+<!-- /CURRENT_CHECKPOINT -->
+
 As of 2026-12-22. Independent C++20 project in the supplied existing folder.
 
 | Dimension | State |

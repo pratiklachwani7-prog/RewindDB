@@ -18,6 +18,7 @@ class PersistentDatabase final {
 public:
     explicit PersistentDatabase(const filesystem::path& path, IoOptions options = {});
     ~PersistentDatabase();
+    void close();
     static RecoveryReport inspect(const filesystem::path& path);
     static RecoveryReport repair_tail(const filesystem::path& path, const filesystem::path& evidence);
     PersistentDatabase(const PersistentDatabase&) = delete;
@@ -31,6 +32,7 @@ public:
     Revision current_revision() const;
     void snapshot();
 private:
+    shared_lock<shared_mutex> read_lock() const;
     void healthy() const;
     unique_ptr<Database> candidate() const;
     void commit(unique_ptr<Database> next, const storage::Record& record);
@@ -39,5 +41,7 @@ private:
     IoOptions options_;
     bool failed_{false};
     filesystem::path path_;
+    mutable shared_mutex mutex_;
+    bool closed_{false};
 };
 }

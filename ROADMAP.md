@@ -13,7 +13,7 @@ Acceptance evidence, not code presence, controls milestone state.
 | M6 Crash recovery | Replay, strict corruption policy, explicit tail repair | M5 verified | Verified locally; owner acceptance pending |
 | M7 Snapshots | Validated history-preserving checkpoints, full WAL retained | M6 verified | Verified locally; owner acceptance pending |
 | M8 Index evaluation | Bounded baseline/candidate measurement, transparent hash lookup | M7 verified | Verified locally; owner acceptance pending |
-| M9 Concurrency | Shared reads, serialized mutations, race tests | M8 | Planned |
+| M9 Concurrency | Shared reads, serialized mutations, race tests | M8 | Verified locally; owner acceptance pending |
 | M10 Maintenance | Compaction and explicit retention | M9 | Planned |
 | M11 CLI | Interactive documented commands and encoded binary input | M10 | Planned |
 | M12 Benchmarks | Bounded measured performance/resource report | M11 | Planned |

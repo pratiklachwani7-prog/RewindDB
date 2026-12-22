@@ -3,10 +3,28 @@
 #include "rewinddb/snapshot.hpp"
 #include <algorithm>
 #include <chrono>
+#include <mutex>
 using namespace std;
 namespace rewinddb {
+namespace {
+thread_local const PersistentDatabase* callback_owner = nullptr;
+struct CallbackScope {
+    const PersistentDatabase* previous;
+    explicit CallbackScope(const PersistentDatabase* owner) : previous(callback_owner) { callback_owner = owner; }
+    ~CallbackScope() { callback_owner = previous; }
+};
+void reject_reentry(const PersistentDatabase* owner) {
+    if (callback_owner == owner)
+        throw storage::StorageError(storage::Code::failed, "Callback mutation/close reentry is forbidden");
+}
+}
 PersistentDatabase::PersistentDatabase(const filesystem::path& path, IoOptions options)
     : options_(move(options)), path_(path) {
+    auto hook = move(options_.hook);
+    if (hook) options_.hook = [this, hook = move(hook)](IoStage stage) {
+        CallbackScope scope(this);
+        hook(stage);
+    };
     if (options_.max_write_chunk == 0)
         throw storage::StorageError(storage::Code::io, "Write chunk must be positive");
     auto checkpoint = path;
@@ -40,7 +58,20 @@ PersistentDatabase::PersistentDatabase(const filesystem::path& path, IoOptions o
     } else state_ = storage::rebuild(log.records);
 }
 PersistentDatabase::~PersistentDatabase() = default;
+void PersistentDatabase::close() {
+    reject_reentry(this);
+    unique_lock lock(mutex_);
+    file_.reset();
+    state_.reset();
+    closed_ = true;
+}
+shared_lock<shared_mutex> PersistentDatabase::read_lock() const {
+    shared_lock<shared_mutex> lock(mutex_, defer_lock);
+    if (callback_owner != this) lock.lock();
+    return lock;
+}
 void PersistentDatabase::healthy() const {
+    if (closed_ || !state_) throw storage::StorageError(storage::Code::closed, "Database is closed");
     if (failed_) throw storage::StorageError(storage::Code::failed, "Handle failed; reopen required");
 }
 unique_ptr<Database> PersistentDatabase::candidate() const {
@@ -60,22 +91,26 @@ void PersistentDatabase::commit(unique_ptr<Database> next, const storage::Record
     } catch (...) { failed_ = true; throw; }
 }
 Revision PersistentDatabase::put(string_view key, string_view value) {
+    reject_reentry(this);
+    unique_lock lock(mutex_);
     auto next = candidate();
     const auto revision = next->put(key, value);
     commit(move(next), {string(key), {revision, VersionKind::put, string(value)}});
     return revision;
 }
 optional<Revision> PersistentDatabase::erase(string_view key) {
+    reject_reentry(this);
+    unique_lock lock(mutex_);
     auto next = candidate();
     const auto revision = next->erase(key);
     if (revision) commit(move(next), {string(key), {*revision, VersionKind::tombstone, {}}});
     return revision;
 }
-optional<Entry> PersistentDatabase::get(string_view key) const { healthy(); return state_->get(key); }
-optional<Entry> PersistentDatabase::get_at(string_view key, Revision r) const { healthy(); return state_->get_at(key, r); }
-vector<Version> PersistentDatabase::history(string_view key) const { healthy(); return state_->history(key); }
-bool PersistentDatabase::exists(string_view key) const { healthy(); return state_->exists(key); }
-Revision PersistentDatabase::current_revision() const { healthy(); return state_->current_revision(); }
+optional<Entry> PersistentDatabase::get(string_view key) const { auto lock = read_lock(); healthy(); return state_->get(key); }
+optional<Entry> PersistentDatabase::get_at(string_view key, Revision r) const { auto lock = read_lock(); healthy(); return state_->get_at(key, r); }
+vector<Version> PersistentDatabase::history(string_view key) const { auto lock = read_lock(); healthy(); return state_->history(key); }
+bool PersistentDatabase::exists(string_view key) const { auto lock = read_lock(); healthy(); return state_->exists(key); }
+Revision PersistentDatabase::current_revision() const { auto lock = read_lock(); healthy(); return state_->current_revision(); }
 RecoveryReport PersistentDatabase::inspect(const filesystem::path& path) {
     detail::File owner(path, false);
     const auto log = storage::read_log(path, true);
@@ -83,6 +118,8 @@ RecoveryReport PersistentDatabase::inspect(const filesystem::path& path) {
     return {state->current_revision(), log.valid_bytes, log.incomplete_tail};
 }
 void PersistentDatabase::snapshot() {
+    reject_reentry(this);
+    unique_lock lock(mutex_);
     healthy();
     vector<storage::Record> records;
     for (const auto& [key, chain] : state_->entries_)

@@ -6,6 +6,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <shared_mutex>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -70,7 +71,7 @@ public:
     [[nodiscard]] optional<Revision> erase(string_view key);
     [[nodiscard]] bool exists(string_view key) const;
     [[nodiscard]] vector<Version> history(string_view key) const; // Oldest first, including tombstones.
-    [[nodiscard]] Revision current_revision() const noexcept { return revision_; }
+    [[nodiscard]] Revision current_revision() const;
 
 private:
     [[nodiscard]] Revision next_revision() const;
@@ -81,6 +82,7 @@ private:
     };
     unordered_map<string, vector<Version>, KeyHash, equal_to<>> entries_;
     Revision revision_{0};
+    mutable shared_mutex mutex_;
 };
 
 } // namespace rewinddb

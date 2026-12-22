@@ -120,19 +120,24 @@ unique_ptr<Database> rebuild(const vector<Record>& records) {
 }
 namespace rewinddb {
 void Database::save(const filesystem::path& path) const {
+    shared_lock lock(mutex_);
     vector<storage::Record> records;
     for (const auto& [key, chain] : entries_)
         for (const auto& event : chain) records.push_back({key, event});
     sort(records.begin(), records.end(), [](const auto& a, const auto& b) {
         return a.event.revision < b.event.revision;
     });
-#ifdef _WIN32
+#ifdef _MSC_VER
+    FILE* raw = nullptr;
+    if (_wfopen_s(&raw, path.c_str(), L"wbx") != 0) raw = nullptr;
+#elif defined(_WIN32)
     FILE* raw = _wfopen(path.c_str(), L"wbx");
 #else
     FILE* raw = fopen(path.c_str(), "wbx");
 #endif
     if (!raw) throw storage::StorageError(storage::Code::io, "Cannot exclusively create export file");
-    unique_ptr<FILE, decltype(&fclose)> file(raw, &fclose);
+    struct FileCloser { void operator()(FILE* handle) const noexcept { (void)fclose(handle); } };
+    unique_ptr<FILE, FileCloser> file(raw);
     auto write = [&](string_view bytes) {
         if (fwrite(bytes.data(), 1, bytes.size(), file.get()) != bytes.size())
             throw storage::StorageError(storage::Code::io, "Export write failed; partial file preserved");
