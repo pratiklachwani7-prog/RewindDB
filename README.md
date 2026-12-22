@@ -3,9 +3,11 @@
 A C++20 key-value database engine being developed toward persistent, revisioned
 time-travel queries. It implements its own core, without an underlying database.
 
-**Current checkpoint:** tested foundation and in-memory PUT/GET/DELETE/EXISTS core. History,
-disk persistence, recovery, snapshots, concurrency and an interactive CLI are
-planned milestones, not current features. No production-readiness claim.
+**Current checkpoint:** tested in-memory PUT/GET/DELETE/EXISTS, historical reads,
+immutable version history and deletion tombstones. M1-M3 are implemented and
+locally verified; formal owner acceptance remains pending. Disk persistence,
+recovery, snapshots, concurrency and an interactive CLI are planned milestones.
+No production-readiness claim.
 
 ## Build locally
 
@@ -32,8 +34,7 @@ generator, pass `--config Debug` to the build, `-C Debug` to CTest, and run
 ```mermaid
 flowchart LR
     CLIENT[Example / future CLI] --> API[Database API]
-    API --> MAP[Owned current-value hash index]
-    MAP -. M3 .-> V[Version chains]
+    API --> V[Hash index of owned per-key version chains]
     V -. M4-M6 .-> W[Persistent WAL and recovery]
     W -. M7 .-> S[History-preserving snapshots]
 ```
@@ -64,12 +65,14 @@ authentication layer, encryption or durable storage in this checkpoint.
   [acceptance matrix](docs/plans/ACCEPTANCE_MATRIX.md),
   [verification](docs/verification/INITIAL_CORE.md),
   [delivery report](docs/verification/INITIAL_DELIVERY.md),
+  [M3 acceptance report](docs/verification/M3_VERSIONING.md),
   [security](docs/security/SECURITY.md).
 - Learning: [interview handbook](toLearn.md). Contributor rules: [AGENTS.md](AGENTS.md).
 
 No benchmark results exist yet. Planned storage format and crash guarantees are
 documented as design proposals, not tested implementation. No license grant has
-been selected; the repository starts private.
+been selected. Repository creation was blocked by GitHub token permissions;
+M3 does not retry publication or infer any hosted CI result.
 
 ## Working API example
 
@@ -78,11 +81,21 @@ been selected; the repository starts private.
 
 rewinddb::Database db;
 auto first = db.put("theme", "dark"); // 1
-auto second = db.put("theme", "light"); // 2, overwrites current value
+auto second = db.put("theme", "light"); // 2, retains the original event
 auto entry = db.get("theme"); // Entry{"light", 2}
 auto deleted = db.erase("theme"); // 3
 bool present = db.exists("theme"); // false
+auto old = db.get_at("theme", 1); // Entry{"dark", 1}
+auto absent = db.get_at("theme", 3); // nullopt: tombstone at 3
+auto events = db.history("theme"); // PUT@1, PUT@2, tombstone@3
 ```
 
-The runnable example prints those revisions and exits nonzero if results differ.
-Historical `GET AT` is intentionally absent until M3; restarting loses all M2 data.
+The runnable example also recreates the key at revision 4 and prints its history.
+It exits nonzero if results differ. `get_at(key, r)` uses the last event at or
+before r; r=0 is empty, and r above the database head throws `invalid_revision`,
+including for missing keys. History returns owned copies in oldest-first order.
+An empty PUT remains distinct from a tombstone. Restarting loses all data.
+
+All C++ files use the requested `using namespace std;` style, with four-space
+indentation and attached braces. In the public header, the directive stays inside
+`namespace rewinddb` to avoid importing standard names into callers' global scope.

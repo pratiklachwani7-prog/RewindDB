@@ -16,3 +16,16 @@ recovery rebuilds indexes; native OS sync is needed for durability. CRC detects
 accidental corruption, provides no security against tampering. Strict recovery
 preserves damaged files by default. Disk framing must pass codec and fault tests
 before compatibility guarantees apply.
+
+## M3 implementation refinement: 2026-12-22
+
+The authorized continuation implements the selected vectors behind the existing
+Database API. Public `Version` records contain `revision`, explicit `VersionKind`
+and owned string `value`; tombstone values are empty. This avoids conflating
+deletion with empty PUT while keeping fields simple to encode later. Public
+`history` returns copied vectors; `get_at` returns copied Entries.
+
+No separate latest-value cache is needed: inspect the chain's last event in O(1).
+Append candidates before advancing the head; new keys publish only complete
+nonempty chains. Retain every prior event. Native object layout is not a format.
+M4 must order events globally across per-key chains; no disk code is added now.

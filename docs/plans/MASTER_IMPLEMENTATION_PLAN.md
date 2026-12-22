@@ -4,6 +4,10 @@ Baseline 2026-12-21. Initial authorization covers M1-M2, then a review checkpoin
 Requirements, feasibility and architecture precede this plan. Each later milestone
 must revisit its assumptions and add a focused implementation plan before code.
 
+2026-12-22 continuation: the user explicitly authorizes local M3 implementation
+and requests `using namespace std;` C++ style. M1-M2 remain verified, with formal
+owner acceptance pending. This continuation authorizes work, not acceptance.
+
 ## M1: project foundation
 
 - Objective/dependency: reproducible lightweight build after the design baseline.
@@ -38,6 +42,41 @@ must revisit its assumptions and add a focused implementation plan before code.
 - Acceptance: latest behavior preserved and every A07 answer/history matches.
 - Risks: conflating empty values and tombstones; use explicit event kind.
 - Documents: versioning/API updates and evidence; learning binary search/tombstones.
+
+### M3 reviewed execution slices (2026-12-22)
+
+Reuse this plan and the existing Database test seam; no parallel milestone work.
+M2's nine Debug tests and runnable example pass at the restored checkpoint.
+
+1. Add owned `Version` records (`revision`, `VersionKind`, binary `value`) and
+   `history(key)`. Prove a failing single/multiple/repeated-PUT history case;
+   replace latest-only entries with `unordered_map<string, vector<Version>>`.
+2. Add `get_at(key, revision)` and `invalid_revision`. Prove a failing historical
+   lookup case; implement `upper_bound`, zero/before-first absence and rejection
+   of revisions above the global head, including for missing keys.
+3. Prove a failing deletion-history case; append tombstones instead of destroying
+   chains, preserve missing-delete no-op and recreation ordering. Verify A07.
+4. Add bounded regression coverage for binary/empty data, input boundaries,
+   immutability of returned copies, repeated updates, multi-key global ordering,
+   validation/no-mutation, and snapshot-like historical boundaries across keys.
+5. Review/refactor, demonstrate historical reads in the existing example, verify
+   serial Debug and Release builds/tests/examples, check documentation and diff,
+   update learning notes and prepare owner acceptance evidence. Commit locally.
+
+Publication is still blocked and will not be retried in M3. No persistence, WAL,
+snapshot objects, recovery, compaction or thread-safety work is included.
+
+Validation order for GET AT: validate key, validate requested revision, then find
+history. `VersionKind::put` carries a value (possibly empty); `tombstone` has an
+empty value and signifies absence. History returns independent mutable copies;
+stored events themselves are never rewritten. Public types are serializable as
+explicit fields later; their native layout is not a file format.
+
+Exception safety: construct each candidate before appending, advance revision
+only after success. For a new key, construct a nonempty chain before map insertion
+so allocation failure cannot leave an empty indexed key. vector reallocation uses
+nonthrowing moves of owned standard strings. Total retained history remains
+unbounded by record count; per-input limits do not silently become retention.
 
 ## M4: persistent storage format
 

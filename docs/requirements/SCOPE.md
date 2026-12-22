@@ -22,3 +22,11 @@ claims. No changes to other projects. No advanced milestones in this checkpoint.
 
 Use the supplied existing `Project 10 RewindDB` directory; no new project number
 is assigned. Repository name: `RewindDB`; initial visibility: private.
+
+## Authorized continuation: 2026-12-22
+
+M3 adds immutable in-memory version chains, GET AT, HISTORY and tombstones while
+preserving M2 semantics and limits. Verify Debug/Release, update the example,
+learning notes and owner acceptance report; commit locally. Formal acceptance
+stays pending. No disk, WAL, recovery, snapshots, compaction or concurrency work.
+The user also requests `using namespace std;` style throughout the C++ code.

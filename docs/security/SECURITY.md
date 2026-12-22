@@ -1,6 +1,6 @@
 # Security and data integrity
 
-M2 is a local, single-thread-confined library. It has no listener, authentication,
+M3 is a local, single-thread-confined library. It has no listener, authentication,
 authorization, encryption, disk format parser or security boundary between callers.
 Treat all keys and values as arbitrary binary bytes and never execute their content.
 

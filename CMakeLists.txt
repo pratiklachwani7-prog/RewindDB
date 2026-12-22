@@ -24,7 +24,9 @@ if(BUILD_TESTING)
     add_executable(rewinddb_tests tests/database_tests.cpp)
     target_link_libraries(rewinddb_tests PRIVATE rewinddb)
     rewinddb_warnings(rewinddb_tests)
-    foreach(case IN ITEMS missing put_get revisions validation erase bytes limits owned independent)
+    foreach(case IN ITEMS missing put_get revisions validation erase bytes limits owned independent
+                          history_puts historical_lookup tombstones history_validation
+                          history_binary history_owned history_growth historical_state history_limits)
         add_test(NAME database.${case} COMMAND rewinddb_tests ${case})
         set_tests_properties(database.${case} PROPERTIES TIMEOUT 10)
     endforeach()

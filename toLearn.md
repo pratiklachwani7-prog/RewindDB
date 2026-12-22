@@ -6,7 +6,11 @@ All new topics start **Not Started**. Update learning status only with confirmat
 Index: [SDLC](#sdlc-and-traceability), [TDD](#public-api-tdd),
 [CMake](#cmake-and-ctest), [ownership](#ownership-raii-and-value-semantics),
 [hash tables](#hash-tables-and-complexity), [errors](#optional-results-and-exception-safety),
-[revisions](#logical-revisions), [durability](#wal-and-durability-design).
+[revisions](#logical-revisions), [durability](#wal-and-durability-design),
+[version chains](#append-only-version-chains-and-logical-immutability),
+[tombstones](#tombstones-and-key-recreation),
+[historical search](#binary-search-and-global-historical-boundaries),
+[C++ namespace style](#namespace-directives-and-cpp-style).
 
 ## SDLC and traceability
 
@@ -66,7 +70,7 @@ Index: [SDLC](#sdlc-and-traceability), [TDD](#public-api-tdd),
 - RewindDB use: strings/map own bytes; `get` returns a copied `Entry`;
   `string_view` borrows only during the call. Database copying/moving is disabled.
 - Details: embedded NUL is supported because string lengths are explicit. Prepare
-  a candidate before publishing; swap owned string contents to replace safely.
+  a candidate before appending; return independent value/history copies.
 - Trade-off: owned reads copy bytes; references would be faster but constrain lifetime.
 - Common mistakes: retaining string_view, using C-string length for binary data,
   treating RAII as proof of logical exception safety.
@@ -80,7 +84,8 @@ Index: [SDLC](#sdlc-and-traceability), [TDD](#public-api-tdd),
 - Explanation: hashing chooses a bucket for a key; collisions require additional
   comparisons. It does not provide sorted key order.
 - Why: current-value lookups are the dominant initial operation.
-- RewindDB use: unordered_map from owned binary key to latest Entry.
+- RewindDB use: unordered_map from owned binary key to its vector of versions;
+  the final event determines the latest state.
 - Details: expected O(1) entry lookup, worst O(K); hashing and copying still scale
   with byte length. Rehash can allocate and invalidate iterators.
 - Trade-off: ordered maps provide O(log K) and ranges; hash maps suit no-scan M2.
@@ -114,7 +119,7 @@ Index: [SDLC](#sdlc-and-traceability), [TDD](#public-api-tdd),
 - Why: a global boundary can later define one consistent historical database state.
 - RewindDB use: uint64 counter advances for PUT and successful DELETE, not reads.
 - Details: repeated identical PUT is a new revision; missing DELETE consumes none.
-  M2 remembers latest values only; M3 adds immutable chains and tombstones.
+  M3 now retains append-only event chains and tombstones; older M2 kept only latest values.
 - Trade-off: global sequencing simplifies snapshots but serializes mutation ordering.
 - Common mistakes: comparing revisions from separate databases, treating counters as
   timestamps, claiming history exists merely because values have revision fields.
@@ -139,3 +144,86 @@ Index: [SDLC](#sdlc-and-traceability), [TDD](#public-api-tdd),
   fsync promise? Can an unacknowledged write appear after recovery?
 - Files/resources: [WAL](docs/architecture/WAL_DESIGN.md),
   [format](docs/architecture/STORAGE_ENGINE.md), [recovery](docs/architecture/RECOVERY.md).
+
+## Append-only version chains and logical immutability
+
+- Category: Database engineering/data structures. Priority: HIGH. Status: Not Started.
+- Explanation: keep a sequence of events for each key and append each update
+  rather than editing the earlier event. A past value remains discoverable.
+- Why: historical queries need the information overwrite-based storage discards.
+- RewindDB use: `unordered_map<string, vector<Version>>` in Database; HISTORY
+  returns a copied chain, never a mutable reference to stored events.
+- Details: every chain is nonempty and strictly revision-sorted. Gaps are normal
+  because other keys consume global revisions. Construct candidates before append
+  and advance the head only after success. This is logical immutability, not
+  structural sharing: vector reallocation can move records while preserving values.
+- Trade-offs: contiguous vectors enable binary search and amortized O(1) append;
+  a growing vector occasionally moves O(V) records. Full retained history costs memory.
+- Common mistakes: overwriting the final value, publishing an empty chain before
+  allocation succeeds, returning internal references, silently pruning old events.
+- Interview questions: Why use a vector rather than a linked list? How can storage
+  move while data is logically immutable? What exception guarantee does append need?
+  How would structural sharing change the design?
+- Files/resources: [header](include/rewinddb/database.hpp), [source](src/database.cpp),
+  [structure/complexity](docs/architecture/DATA_STRUCTURES.md).
+
+## Tombstones and key recreation
+
+- Category: Database engineering. Priority: HIGH. Status: Not Started.
+- Explanation: a tombstone is an event that says a key became absent at a revision;
+  it does not erase the key's earlier values.
+- Why: deleting a key must not destroy historical answers or turn an empty value
+  into an ambiguous absence marker.
+- RewindDB use: `VersionKind::tombstone`, an empty payload and a new revision.
+  Current reads see absence; historical reads before the event still see data.
+- Details: missing/tombstoned DELETE is a no-op. Recreation appends PUT to the same
+  chain; an empty PUT has kind `put`, which distinguishes it from a tombstone.
+- Trade-offs: retaining deleted keys consumes memory; freeing them blindly would
+  break history. Future compaction needs an explicit retention contract.
+- Common mistakes: removing the entire chain, using an empty string as deletion,
+  consuming a revision for a missing delete, resetting history on recreation.
+- Interview questions: Why retain a deleted key? How does an empty PUT differ from
+  a tombstone? When may a tombstone be safely removed? What happens during recreation?
+- Files/resources: [versioning](docs/architecture/VERSIONING.md),
+  [tombstone tests](tests/database_tests.cpp), [M3 evidence](docs/verification/M3_VERSIONING.md).
+
+## Binary search and global historical boundaries
+
+- Category: Algorithms/database consistency. Priority: HIGH. Status: Not Started.
+- Explanation: find the last key event no later than a requested global revision.
+  `upper_bound` finds the first later event; its predecessor is the answer candidate.
+- Why: a key may not change at every global revision, so exact-match search is wrong.
+- RewindDB use: `get_at`, which validates keys and rejects future revisions before
+  searching the selected vector. Zero and pre-creation boundaries return absence.
+- Details: predecessor of begin does not exist; never decrement begin. Tombstone
+  candidates mean absence. Return the original PUT revision, not the query boundary.
+  One boundary can reconstruct multiple keys while later writes keep accumulating.
+  This does not implement a concurrent snapshot object or on-disk snapshot.
+- Trade-offs: O(log V) event comparisons versus a linear scan; returning owned
+  bytes adds copy cost. Global numbering simplifies state boundaries but serializes writes.
+- Common mistakes: clamping future revisions, checking only the key's head,
+  treating revision numbers as timestamps, ignoring binary-search off-by-one cases.
+- Interview questions: lower_bound versus upper_bound here? What is returned
+  between two events? Why reject a future revision for a missing key? What is the
+  difference between a logical state boundary and a durable snapshot file?
+- Files/resources: [source](src/database.cpp), [historical API](docs/architecture/API_DESIGN.md),
+  [acceptance table](docs/requirements/ACCEPTANCE_CRITERIA.md).
+
+## Namespace directives and C++ style
+
+- Category: C++/maintainability. Priority: MEDIUM. Status: Not Started.
+- Explanation: `using namespace std;` allows standard names such as `string` and
+  `vector` to be used without writing `std::` at each use.
+- Why: the user requested this familiar style for reading and learning the code.
+- RewindDB use: directives after includes in `.cpp` files; inside namespace
+  `rewinddb` in the header, with consistent four-space indentation and attached braces.
+- Details: directives affect name lookup; they do not move or redefine standard
+  library types. Required standard headers must still be included explicitly.
+- Trade-offs: shorter names can be easier to read but increase ambiguity when
+  different namespaces define matching names. Limit the directive's scope in headers.
+- Common mistakes: putting a global directive in a reusable header, assuming
+  namespace directives replace includes, importing unrelated namespaces indiscriminately.
+- Interview questions: What is namespace pollution? Directive versus using declaration?
+  Why does header scope matter? When would explicit qualification resolve ambiguity?
+- Files/resources: [public header](include/rewinddb/database.hpp),
+  [API style decision](docs/architecture/API_DESIGN.md), [AGENTS](AGENTS.md).

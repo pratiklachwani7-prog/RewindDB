@@ -14,8 +14,15 @@ are literal examples from requirements. Verify Debug and Release independently.
 Review overflow and allocation ordering; do not pretend bounded tests exhaust
 uint64 or prove behavior under every allocator failure.
 
-Later milestones add tests alongside their implementation: M3 event tables;
-M4 golden codec fixtures and invalid input; M5 native file/sync adapters; M6 crash
+M3 now adds nine cases for immutable PUT histories, boundary lookups, tombstones,
+validation, binary/empty data, owned copies, bounded history growth, multi-key
+historical state and exact input limits. The original nine M2 cases remain intact.
+Three separately observed RED/GREEN implementation slices are recorded in the
+[M3 report](../verification/M3_VERSIONING.md). Supplemental cases cover invariants
+of those slices; they are regression checks rather than invented RED runs.
+
+Later milestones add tests alongside their implementation: M4 golden codec
+fixtures and invalid input; M5 native file/sync adapters; M6 crash
 processes and repeat recovery; M7 publication boundaries; M9 interleavings/race
 detector; M10 differential retention; M11 CLI transcripts; M12 optional benchmarks.
 

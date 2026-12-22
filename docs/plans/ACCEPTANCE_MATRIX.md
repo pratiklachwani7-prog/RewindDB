@@ -5,7 +5,7 @@
 | Foundation/design baseline | SRS, feasibility observations, ADRs, design and complete plan reviewed against mission | N07-N11 | Established |
 | M1 | Clean CMake build, runner negative check, CTest, runnable example, CI configuration | A13 | Locally verified; owner acceptance pending |
 | M2 | RED/GREEN record; A01-A06 pass; strict-warning Debug/Release; review and handover | F01-F06, N01,N05,N08 | Locally verified; owner acceptance pending |
-| M3 | Version/tombstone A07 cases plus M2 regression | F07 | Planned |
+| M3 | Version/tombstone A07 cases plus M2 regression | F07 | Implemented and verified locally; owner acceptance pending |
 | M4 | Golden encoding/decoding and hostile-length/format tests | F08-F09,N10 | Planned |
 | M5 | Real append/sync/ownership tests and documented error lifecycle | F09,N02 | Planned |
 | M6 | A08-A09, kill tests, idempotence and corruption report | F08-F10,N03 | Planned |

@@ -1,6 +1,6 @@
 # Software Requirements Specification
 
-Status: baseline established 2026-12-21. Implementation scope: M1 and M2.
+Status: baseline established 2026-12-21, extended through authorized M3 on 2026-12-22.
 
 ## Problem and purpose
 
@@ -12,7 +12,8 @@ and deletion markers so a caller can reconstruct a key at a previous revision.
 
 The project demonstrates storage layout, indexing, recovery, synchronization and
 measurement by implementing its own engine. It does not wrap another database.
-The first executable core deliberately holds only current values in memory.
+The M2 executable held current values in memory. M3 retains all mutation events
+in memory and exposes historical lookup; storage remains entirely volatile.
 
 ## Functional requirements
 
@@ -24,7 +25,7 @@ The first executable core deliberately holds only current values in memory.
 | F04 | EXISTS reports current presence. Empty values are present. | M2 |
 | F05 | Successful mutations receive contiguous uint64 revisions starting at 1; reads and rejected mutations do not advance revision. | M2 |
 | F06 | Empty keys and keys above 1,024 bytes are invalid. Values above 1,048,576 bytes are invalid. Errors leave state unchanged. | M2 |
-| F07 | Preserve immutable mutation history including tombstones. GET AT r selects the latest key mutation at or before r; HISTORY returns ascending events. | M3 |
+| F07 | Preserve immutable mutation history including tombstones. GET AT r selects the latest key mutation at or before r; zero means empty and future revisions are invalid, even for missing keys. HISTORY returns owned ascending events. | M3 |
 | F08 | Reopen reconstructs all retained revisions and resumes numbering without reuse. | M4-M6 |
 | F09 | WAL appends precede visibility; acknowledged durable writes survive supported recovery conditions. Validate every record and format version. | M4-M6 |
 | F10 | Recover a verified committed prefix; detect incomplete tails and refuse corruption. Recovery is idempotent and reports repairs. | M6 |
@@ -55,10 +56,10 @@ approved in an updated baseline before implementation.
 
 ## Consistency and lifecycle
 
-M2 is single-thread confined; all access to one object requires external
+M1-M3 are single-thread confined; all access to one object requires external
 serialization. Separate instances are independent. Revisions are global within
 one object, reset with a new in-memory instance, and are logical sequence numbers,
-not wall-clock timestamps. M2 exposes no historical lookup and no disk lifecycle.
+not wall-clock timestamps. M3 adds historical lookup, with no disk lifecycle.
 Details: [versioning](../architecture/VERSIONING.md).
 
 ## Change control
@@ -67,3 +68,6 @@ The mission authorizes the foundation and bounded initial core. The user's
 additional instruction authorizes GitHub repository creation, commits and push.
 Advanced milestones require their own implementation checkpoint. Material scope
 changes update requirements, ADRs, acceptance criteria and plan before code.
+The 2026-12-22 mission explicitly authorizes M3 local work and local commits;
+formal owner acceptance of M1-M3 remains a separate decision. Publication is not
+retried while the previously recorded credential failure is unresolved.
