@@ -1,36 +1,21 @@
 # Continuation checkpoint
 
-## Final mission owner checkpoint
+M1-M14 implemented and locally verified; hosted status: M14 exact-SHA CI pending.
 
-Read the [consolidated acceptance review](docs/verification/OWNER_ACCEPTANCE_REVIEW.md)
-and [specific final-phase scope](docs/plans/FINAL_PHASE_PLAN.md). Next action is one
-consolidated owner decision on M1-M13 acceptance/scope and separate M14/M15
-implementation authorization. No such response is recorded yet. Preserve all
-Pending labels. Review documentation publication is authorized; GitHub Release
-publication still needs its own explicit candidate decision. No M14/M15 work begun.
+M14 and conditional M15 candidate engineering authorized; all owner acceptance pending. No Release, tag, asset or license approval.
 
-<!-- CURRENT_CHECKPOINT -->
-## Current continuation checkpoint
+Read [current status](PROJECT_STATUS.md), [latest evidence](docs/verification/M14_PORTFOLIO.md),
+[owner review](docs/verification/OWNER_ACCEPTANCE_REVIEW.md) and
+[approved plan](docs/plans/FINAL_PHASE_PLAN.md).
 
-M1-M13 implemented and locally verified; formal owner acceptance pending. Debug/Release 26/26 registrations each. M9-M13 published; all implementation CI runs green, including ASan/UBSan and actual TSan concurrency.
+Next: finish M14 hosted qualification, record entry gates, then implement authorized M15.
+Preserve acceptance Pending until an explicit owner response. Use normal pushes;
+compare local/remote main and check exact-SHA CI. No automatic storage repair,
+history pruning, destructive Git, release publication or license choice.
 
-Current authority: final acceptance review and verified normal source pushes; M14/M15 implementation awaits authorization. Public publication explicitly approved; no force push or visibility change.
-
-Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: owner review, then separately authorized M14/M15.
-<!-- /CURRENT_CHECKPOINT -->
-
-## Current M9-M13 handover
-
-M9-M13 implementation is verified and published. Implementation `7bbce3d` passed
-six jobs in run 51139047192, including actual ASan/UBSan 26/26 and TSan concurrency
-1/1. The final evidence commit follows it; inspect current Git/Actions state before
-continuing. Public visibility was explicitly approved; all five milestone pushes
-were normal and SHA-verified. No formal owner acceptance has been inferred.
-
-Exact next tasks: review the consolidated acceptance table and limitations; obtain
-separate M14 scope authorization for portfolio presentation; later plan M15 release
-packaging/qualification rather than declaring production readiness. Do not start
-either automatically. Keep full WAL/retention semantics and old verification artifacts.
+Historical M9-M13 evidence: [report](docs/verification/M9_M13_DELIVERY.md).
+Source checkpoint `0229894` and review checkpoint `97eae55` each passed all six jobs.
+The sections below are dated historical evidence, not current authorization.
 
 ## Historical M1-M8 checkpoint details
 

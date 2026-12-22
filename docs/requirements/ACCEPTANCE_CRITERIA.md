@@ -1,5 +1,9 @@
 # Acceptance criteria
 
+M14/N09 presentation check: README C++ exactly matches the compiled history demo;
+real CLI output replays in an isolated owned fixture. `example.history` and
+`portfolio.replay` supplement A01-A13 without changing their semantics.
+
 These are behavioral gates, not claims that every feature exists.
 
 | ID | Given / when / then | Requirements | Test/evidence |

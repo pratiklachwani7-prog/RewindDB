@@ -1,5 +1,9 @@
 # Test strategy
 
+M14 adds `example.history` (compiled README snippet) and `portfolio.replay` (exact
+real CLI output, owned fixture and reference session). The original 26 registrations
+remain; full suite now has 28. No original behavior check or warning is weakened.
+
 M9-M13 adds synchronized API/close contention, full-retention checkpoint maintenance,
 real CLI transcripts, bounded mixed benchmarks, workflow policy and docs registration.
 Original 18 cases remain unchanged. Final local suite has 26 registrations; hosted

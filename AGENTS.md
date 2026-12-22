@@ -23,3 +23,7 @@
   source pushes. Read docs/verification/OWNER_ACCEPTANCE_REVIEW.md and
   docs/plans/FINAL_PHASE_PLAN.md. M14/M15 implementation, formal acceptance and
   GitHub Release publication remain distinct owner decisions; none is inferred.
+- The owner subsequently explicitly approved M14 implementation and conditional
+  M15 experimental candidate engineering after the verified M14 checkpoint and
+  entry-gate review. Normal verified source pushes are authorized. Do not publish
+  a GitHub Release, tag, binary asset or select a license. Acceptance stays pending.

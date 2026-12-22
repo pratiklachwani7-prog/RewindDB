@@ -1,0 +1,16 @@
+OPEN "portfolio.wal"
+PUT theme dark
+PUT theme light
+GET theme AT 1
+DELETE theme
+GET theme AT 3
+PUT theme blue
+HISTORY theme
+SNAPSHOT
+COMPACT
+CLOSE
+OPEN "portfolio.wal"
+INFO
+GET theme
+GET theme AT 1
+EXIT

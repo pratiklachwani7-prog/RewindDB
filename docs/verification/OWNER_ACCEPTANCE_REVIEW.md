@@ -1,5 +1,10 @@
 # Consolidated M1-M13 owner review
 
+Subsequent owner decision: M14 implementation and conditional M15 experimental
+candidate engineering are explicitly authorized. M1-M13 formal acceptance remains
+pending; the initial review/proposal below is historical. No Release/tag/assets
+or license selection authorized. [Current plan](../plans/FINAL_PHASE_PLAN.md).
+
 Prepared 2026-12-23 against published source `0229894`. This is a review packet,
 not an owner decision. **13/15 milestones implemented and verified; 0 accepted.**
 The final mission authorizes this review and its publication. Separate M14/M15

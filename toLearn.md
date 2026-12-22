@@ -23,6 +23,7 @@ Developer interface: [safe command parsing](#bounded-cli-parsing-and-binary-repr
 Performance: [mixed throughput](#mixed-throughput-write-amplification-and-variability).
 Automation: [CI gates](#continuous-integration-and-reproducible-quality-gates),
 [sanitizer limits](#sanitizers-and-supported-runtime-probes).
+Presentation: [executable documentation](#executable-documentation-and-evidence-based-claims).
 
 ## SDLC and traceability
 
@@ -439,3 +440,22 @@ Automation: [CI gates](#continuous-integration-and-reproducible-quality-gates),
 - Interview questions: ASan versus UBSan versus TSan? Why use separate jobs?
   What can a clean run prove? Why retain unsupported-runtime diagnostics?
 - Resources: [CMake](CMakeLists.txt), [CI contract](docs/architecture/CI.md).
+
+## Executable documentation and evidence-based claims
+
+- Category: Technical communication. Priority: HIGH. Status: Not Started.
+- Explanation: runnable examples and recorded real sessions make public claims
+  reviewable and expose documentation drift as a failing check.
+- Why: a polished description can otherwise outlive the behavior it describes.
+- RewindDB use: README matches the compiled history demo; isolated CLI replay
+  compares captured output and verifies the checkpoint/WAL outcome.
+- Details: record intentionally, review changes, then compare in ordinary CI.
+  Link measured claims to raw trials, environment and disclosed limitations.
+- Trade-offs: exact output is deliberately sensitive to user-visible grammar;
+  unrelated internal refactors should not affect the public demonstration.
+- Common mistakes: generating expected output during every test, inventing
+  screenshots, treating a warm microbenchmark as production capacity.
+- Interview questions: How do you detect snippet drift? Why separate recording
+  from replay? Which evidence supports a durability claim?
+- Resources: [portfolio](docs/portfolio/PORTFOLIO.md),
+  [replay](scripts/verify_portfolio.py), [M14 report](docs/verification/M14_PORTFOLIO.md).

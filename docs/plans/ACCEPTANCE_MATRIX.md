@@ -16,7 +16,7 @@
 | M11 | CLI transcript suite and command documentation | F14 | Verified; owner acceptance pending |
 | M12 | Actual latency/memory/storage/recovery measurements | N04-N06 | Verified bounded measurements; owner acceptance pending |
 | M13 | Six hosted checks green on exact published source SHA; release candidate not yet prepared | N07,N11 | Verified; owner acceptance pending |
-| M14 | Examples/claims/link/length review | N09 | Planned |
+| M14 | Compiled snippet, real CLI replay, claims/link/length review | N09 | Locally verified; hosted checkpoint pending; owner acceptance pending |
 | M15 | All required gates, clean reproducibility, explicit release review | All | Planned |
 
 Passing tests establish verification of the implemented scope, not acceptance of
@@ -24,4 +24,4 @@ future work. Initial owner acceptance remains pending the delivered checkpoint.
 
 See the [consolidated M1-M13 owner review](../verification/OWNER_ACCEPTANCE_REVIEW.md)
 for per-milestone evidence, unperformed checks and decisions. M14/M15 remain
-unstarted pending the [specific implementation authorization](FINAL_PHASE_PLAN.md).
+subject to the [recorded final-phase authority and checkpoint](FINAL_PHASE_PLAN.md).

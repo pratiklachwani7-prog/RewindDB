@@ -17,12 +17,16 @@ flowchart TD
 ```
 
 The API owns state and validates every input. Version management assigns logical
-revisions; storage will serialize mutation records, never a C++ object image.
+revisions; storage serializes explicit mutation fields, never a C++ object image.
 Recovery reconstructs the same logical events before accepting new operations.
 Supporting modules are added when exercised by their milestone, avoiding empty
 interfaces and speculative class hierarchies now.
 
 ## Write flow
+
+The following is the volatile Database flow. The persistent wrapper additionally
+holds its exclusive instance lock across candidate preparation, WAL append/native
+sync, and no-allocation publication, as shown in the [README](../../README.md).
 
 ```mermaid
 flowchart LR

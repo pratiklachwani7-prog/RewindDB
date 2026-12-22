@@ -1,4 +1,27 @@
-# Final-phase scope awaiting authorization
+# Authorized final-phase implementation plan
+
+## Recorded owner authorization
+
+The owner explicitly approved M14 implementation and M15 experimental candidate
+engineering conditional on the verified M14 checkpoint and existing entry gates.
+Target: experimental educational preview. M1-M13 acceptance remains undecided;
+prepare an evidence-based recommendation. Formal acceptance is distinct from
+implementation authority. No GitHub Release, tag, binary asset or license choice
+is authorized. Normal verified source commits/pushes are authorized.
+
+M14 seams: compiled public API example, real CLI replay, documented snippet/source
+agreement and existing examples. M15 seams: installed CMake consumer and installed
+CLI, isolated removal manifest, and existing recovery/concurrency regression APIs.
+These are the test interfaces approved by the plan; no new seam approval needed.
+Use serial builds and bounded fixtures. Measured free RAM before work: about
+1.69 GiB; no heavy benchmark rerun, parallel build or dependency installation.
+
+M15 engineering entry requires M14 local checks and exact-SHA hosted CI green,
+accurate M14 report and explicit M15 authority (now present). Formal acceptance
+of M1-M14 remains a final release-acceptance gate, not permission to prepare the
+conditionally authorized candidate. No owner decision is inferred from green CI.
+
+## Historical proposal
 
 2026-12-23. The final mission authorizes the consolidated review, documentation
 maintenance and verified normal pushes. Existing records require separate M14/M15
