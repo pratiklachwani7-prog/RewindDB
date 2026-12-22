@@ -1,6 +1,7 @@
 # Write-ahead log design
 
-Planned M4-M6. No WAL code exists in the first core.
+M5 implemented: PersistentDatabase, native RAII File, same v1 codec. Explicit
+Database save/load remains a non-durable export API.
 
 1. Validate input and reserve the next revision under exclusive write ownership.
 2. Prepare the full owned logical event and all fallible memory needed to publish.
@@ -8,6 +9,11 @@ Planned M4-M6. No WAL code exists in the first core.
 4. Synchronize the file through the native adapter: Windows `FlushFileBuffers`,
    POSIX `fsync` (platform implementation and errors must be tested).
 5. Publish the event in memory without allocation; return its revision.
+
+Implementation prepares a full candidate Database before writing, then swaps its
+pointer only after sync. This conservative O(total history) write cost is measured
+in M8. Failed handles reject all operations until reopen. IoOptions hooks/chunk
+limits expose the native I/O boundary for controlled tests; defaults inject none.
 
 An append or sync failure puts the handle in failed state; require recovery before
 another mutation. An acknowledged durable write requires a successful OS sync.

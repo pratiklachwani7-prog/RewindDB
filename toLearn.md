@@ -13,6 +13,7 @@ Index: [SDLC](#sdlc-and-traceability), [TDD](#public-api-tdd),
 [C++ namespace style](#namespace-directives-and-cpp-style).
 
 Storage continuation: [serialization](#binary-serialization-endianness-and-crc32).
+Native I/O: [WAL publication](#native-wal-ownership-and-commit-publication).
 
 ## SDLC and traceability
 
@@ -246,3 +247,21 @@ Storage continuation: [serialization](#binary-serialization-endianness-and-crc32
   What does CRC fail to guarantee? Why test independent golden bytes?
 - Resources: [storage tests](tests/storage_tests.cpp),
   [milestone evidence](docs/verification/M4_M8_DELIVERY.md).
+
+## Native WAL ownership and commit publication
+
+- Category: OS/database. Priority: HIGH. Status: Not Started.
+- Explanation: append a validated event, request native synchronization, then
+  publish a fully prepared memory state. One process owns the writer handle.
+- Why: acknowledging buffered memory or bytes before sync misstates durability.
+- Used: [native adapter](src/native_file.cpp), [wrapper](src/persistent.cpp).
+- Details: handle short writes, poison after I/O failure, replay on reopen. RAII
+  releases locks after exceptions. An unacknowledged complete event may survive.
+- Trade-offs: copying a full candidate simplifies no-fail publication but costs
+  O(total history) work. Per-record sync adds latency; no group commit yet.
+- Mistakes: assuming stream flush is fsync, retrying on a poisoned handle, allowing
+  two writers, treating process-crash tests as power-loss proof.
+- Interview questions: When is a write visible? Why prepare memory first? Why
+  might a failed write appear after reopen? How do file locks outlive processes?
+- Resources: [WAL design](docs/architecture/WAL_DESIGN.md),
+  [fault tests](tests/storage_tests.cpp).

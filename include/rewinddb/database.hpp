@@ -73,6 +73,7 @@ public:
 
 private:
     [[nodiscard]] Revision next_revision() const;
+    friend class PersistentDatabase;
     unordered_map<string, vector<Version>> entries_;
     Revision revision_{0};
 };

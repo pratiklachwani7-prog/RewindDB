@@ -27,3 +27,28 @@ length checked before allocation; checked limits keep frame arithmetic bounded;
 only fully validated sequential events are replayed. No crash durability claim.
 
 Later milestone evidence is appended only after its own implementation/checks.
+
+## M5: write-ahead logging
+
+Implemented PersistentDatabase and private native RAII File adapter. Windows uses
+CreateFileW sharing exclusion, WriteFile loops and FlushFileBuffers. POSIX source
+uses flock/write/fsync; it has not been executed locally. Full candidate state is
+allocated before encoding/append/sync; publication swaps an owned pointer and
+cannot allocate. A failure during append/sync poisons the entire handle pending
+reopen. Complete unacknowledged writes can appear on replay. No-op DELETE appends
+nothing. Thread confinement remains; no cross-thread concurrency claim.
+
+Observed RED: compiled WAL test failed with `native WAL not implemented`, then
+passed after native adapter implementation. Compile corrections: friend belongs
+to Database rather than Error; guard NOMINMAX against the toolchain definition.
+No stale-binary test result was used as evidence after a failed compile.
+
+Debug and Release: 19/19 registrations, both examples passed. Native tests force
+one-byte writes, enforce second-writer exclusion, repeat replay, preserve binary
+history/tombstones and inject write/sync failures. Hooks verify old head remains
+visible until commit; failed handles reject reads and retries. After sync failure
+the complete record reappears on reopen, consistent with uncertain acknowledgement.
+
+Review limitation: candidate copying is O(total history) per mutation. Sync checks
+OS-reported file-content synchronization, not physical power-loss certification
+or namespace durability on every filesystem. Data remains local, no hosted checks.

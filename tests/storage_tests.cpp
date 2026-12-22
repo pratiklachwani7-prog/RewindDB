@@ -1,4 +1,5 @@
 #include "rewinddb/storage.hpp"
+#include "rewinddb/persistent.hpp"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -92,7 +93,63 @@ void malformed() {
     istringstream impossible(storage::header() + storage::encode({"missing", {1, VersionKind::tombstone, {}}}));
     error(storage::Code::corrupt, [&] { (void)storage::rebuild(storage::read_log(impossible).records); });
 }
+void wal() {
+    Fixture fixture;
+    const auto path = fixture.root / "live.wal";
+    {
+        PersistentDatabase db(path, {{}, 1}); // Exercise the short-write loop.
+        check(db.put(string("k\0x", 3), string("v\0x", 3)) == 1, "binary WAL PUT");
+        error(storage::Code::locked, [&] { PersistentDatabase second(path); });
+        const auto before = fs::file_size(path);
+        check(!db.erase("missing") && fs::file_size(path) == before, "missing delete appends nothing");
+        (void)db.put("other", "");
+        (void)db.erase(string("k\0x", 3));
+        (void)db.put(string("k\0x", 3), "reborn");
+    }
+    for (int i = 0; i < 2; ++i) {
+        PersistentDatabase db(path);
+        check(db.current_revision() == 4 && db.history(string("k\0x", 3)).size() == 3,
+              "repeat replay restores exactly one copy of each event");
+        const auto old = db.get_at(string("k\0x", 3), 1);
+        check(old && old->value == string("v\0x", 3) && !db.get_at(string("k\0x", 3), 3),
+              "WAL replay preserves binary history and tombstones");
+    }
+    for (const auto stage : {IoStage::write, IoStage::sync}) {
+        bool armed = false;
+        PersistentDatabase* active = nullptr;
+        const auto failed_path = fixture.root / (stage == IoStage::write ? "write.wal" : "sync.wal");
+        {
+            PersistentDatabase db(failed_path, {[&](IoStage point) {
+                if (armed && point == stage) {
+                    check(active->current_revision() == 1, "uncommitted write must not be visible");
+                    throw storage::StorageError(storage::Code::io, "injected I/O failure");
+                }
+            }, 3});
+            active = &db;
+            (void)db.put("k", "before");
+            armed = true;
+            error(storage::Code::io, [&] { (void)db.put("k", "after"); });
+            error(storage::Code::failed, [&] { (void)db.get("k"); });
+            error(storage::Code::failed, [&] { (void)db.put("k", "retry"); });
+        }
+        PersistentDatabase db(failed_path);
+        check(db.current_revision() == (stage == IoStage::write ? 1U : 2U),
+              "unacknowledged complete record may be recovered; absent append stays absent");
+    }
+}
 int main() {
-    try { golden(); persistence(); malformed(); cout << "PASS storage\n"; return 0; }
+    try {
+        golden(); persistence(); malformed(); wal();
+        Fixture fixture;
+        const auto path = fixture.root / "live.wal";
+        {
+            PersistentDatabase db(path);
+            check(db.put("key", "old") == 1, "live WAL PUT");
+            error(storage::Code::locked, [&] { PersistentDatabase second(path); });
+        }
+        PersistentDatabase reopened(path);
+        check(reopened.get("key")->value == "old", "live WAL reopen");
+        cout << "PASS storage\n"; return 0;
+    }
     catch (const exception& e) { cerr << e.what() << '\n'; return 1; }
 }

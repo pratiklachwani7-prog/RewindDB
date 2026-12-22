@@ -1,0 +1,34 @@
+#pragma once
+#include "rewinddb/storage.hpp"
+#include <functional>
+namespace rewinddb {
+using namespace std;
+namespace detail { class File; }
+enum class IoStage { write, sync };
+struct IoOptions {
+    function<void(IoStage)> hook;
+    size_t max_write_chunk{65536};
+};
+class PersistentDatabase final {
+public:
+    explicit PersistentDatabase(const filesystem::path& path, IoOptions options = {});
+    ~PersistentDatabase();
+    PersistentDatabase(const PersistentDatabase&) = delete;
+    PersistentDatabase& operator=(const PersistentDatabase&) = delete;
+    Revision put(string_view key, string_view value);
+    optional<Revision> erase(string_view key);
+    optional<Entry> get(string_view key) const;
+    optional<Entry> get_at(string_view key, Revision revision) const;
+    vector<Version> history(string_view key) const;
+    bool exists(string_view key) const;
+    Revision current_revision() const;
+private:
+    void healthy() const;
+    unique_ptr<Database> candidate() const;
+    void commit(unique_ptr<Database> next, const storage::Record& record);
+    unique_ptr<detail::File> file_;
+    unique_ptr<Database> state_;
+    IoOptions options_;
+    bool failed_{false};
+};
+}

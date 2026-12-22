@@ -8,7 +8,7 @@ As of 2026-12-22. Independent C++20 project in the supplied existing folder.
 | Feasibility | Tools/resources inspected; real C++20 Debug and Release builds passed |
 | Architecture | Per-key append-only version chains, global revisions, owned history, binary-search historical reads; persistence design proposed |
 | Planning | All 15 milestones specified; explicit 2026-12-22 continuation authorizes local M3 |
-| Implementation | M1-M3 implemented and locally verified; M4 unstarted |
+| Implementation | M1-M5 locally verified; M6 next under explicit M4-M8 mission |
 | Verification | Debug 18/18 and Release 18/18; both examples passed; three M3 RED/GREEN cycles recorded |
 | Formal acceptance | No milestone accepted by owner yet |
 | Publication | Blocked: GitHub token denied repository creation through GraphQL and REST; nothing pushed |
