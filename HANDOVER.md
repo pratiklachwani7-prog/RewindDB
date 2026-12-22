@@ -3,12 +3,25 @@
 <!-- CURRENT_CHECKPOINT -->
 ## Current continuation checkpoint
 
-M1-M12 implemented and locally verified; M13 implemented/local checks passed, hosted verification pending; formal owner acceptance pending. Debug/Release 26/26 registrations each. M9-M12 published with hosted jobs green; M13 hosted verification pending.
+M1-M13 implemented and locally verified; formal owner acceptance pending. Debug/Release 26/26 registrations each. M9-M13 published; all implementation CI runs green, including ASan/UBSan and actual TSan concurrency.
 
 Current authority: sequential M9-M13, including verified normal pushes. Public publication explicitly approved; no force push or visibility change.
 
-Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: finish M13 exact-SHA hosted checks.
+Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: owner review, then separately authorized M14/M15.
 <!-- /CURRENT_CHECKPOINT -->
+
+## Current M9-M13 handover
+
+M9-M13 implementation is verified and published. Implementation `7bbce3d` passed
+six jobs in run 51139047192, including actual ASan/UBSan 26/26 and TSan concurrency
+1/1. The final evidence commit follows it; inspect current Git/Actions state before
+continuing. Public visibility was explicitly approved; all five milestone pushes
+were normal and SHA-verified. No formal owner acceptance has been inferred.
+
+Exact next tasks: review the consolidated acceptance table and limitations; obtain
+separate M14 scope authorization for portfolio presentation; later plan M15 release
+packaging/qualification rather than declaring production readiness. Do not start
+either automatically. Keep full WAL/retention semantics and old verification artifacts.
 
 ## Historical M1-M8 checkpoint details
 

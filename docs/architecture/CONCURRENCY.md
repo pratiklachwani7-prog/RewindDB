@@ -28,4 +28,6 @@ revisions, immutable histories, tombstones/recreation, snapshot contention, rest
 ordering and coordinated close. Existing I/O visibility checks still pass.
 shared_mutex fairness is implementation-dependent; no starvation-free or lock-free
 claim. Windows MinGW lacks a supported local ThreadSanitizer run; M13 prepares a
-supported Linux job. Passing bounded tests alone is not proof of universal race freedom.
+supported Linux job. M13 implementation `7bbce3d` actually passed its instrumented
+concurrency test after a successful runtime probe; see current delivery evidence.
+Passing bounded/instrumented tests is not proof of universal race freedom.

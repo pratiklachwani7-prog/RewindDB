@@ -84,3 +84,70 @@ are optional/explicit CMake settings, propagated to library and consumers.
 TSan startup support is probed separately; a recognized unsupported runtime is
 reported as deferred rather than falsely called a clean test. [CI contract](../architecture/CI.md).
 Hosted verification remains pending until the exact-SHA run completes.
+
+### Observed M13 hosted qualification
+
+Implementation commit `7bbce3d9e646bac34f9deeb0750e29cd87af816a` was pushed normally;
+local/remote main matched. [Run 51139047192](https://github.com/pratiklachwani7-prog/RewindDB/actions/runs/51139047192)
+completed successfully in all six jobs: Windows/MSVC Debug/Release, Ubuntu/GCC
+Debug/Release, address-undefined, and thread-sanitizer.
+
+ASan/UBSan full suite: 26/26 passed. TSan startup probe printed supported=true;
+the instrumented concurrency target built and its test passed 1/1. It was not
+skipped/deferred. This qualifies executed paths, not universal race-freedom proof.
+Local final Debug/Release suites: 26/26 each; both examples pass in both builds.
+Full clean Release rebuild completed after stopping an accidentally overlapping
+owned Release build; subsequent configurations were sequential. No unrelated
+application was terminated. Strict warnings and all original tests retained.
+
+## Consolidated milestone and publication checkpoint
+
+| Milestone | Implemented | Verified evidence | Formal acceptance | Blockers |
+|---|---|---|---|---|
+| M9 Concurrency | Yes | Barrier/promise tests, restart/close, supported TSan concurrency run | Pending owner | None in approved scope |
+| M10 Maintenance | Yes | Unchanged WAL/full history, corruption/refusal, removal faults/process kills | Pending owner | Canonical full-history WAL cannot safely shrink; only duplicate checkpoint reclaimed |
+| M11 CLI | Yes | Real quoted/binary/error/reopen transcripts and hosted builds/tests | Pending owner | No SQL, multiline grammar or implicit repair intended |
+| M12 Benchmarks | Yes | Three raw Release trials, checked data/size, variability/methodology | Pending owner | Bounded warm shared-machine workload only |
+| M13 Automated quality | Yes | Local policy/docs/history checks; six hosted jobs green on implementation SHA | Pending owner | No hardware power-loss/production certification |
+
+Counts: **13/15 implemented and verified (86.7% implementation progress)**;
+**0 formally owner-accepted**. M14 portfolio and M15 release remain unstarted and
+require separate authorization after owner review. No prerequisite acceptance
+was fabricated. The current mission explicitly authorized the sequential work.
+
+Five milestone commits were pushed without rewriting history:
+
+| Milestone | Commit | Hosted workflow |
+|---|---|---|
+| M9 | edb463b | [51133100190](https://github.com/pratiklachwani7-prog/RewindDB/actions/runs/51133100190), four jobs passed |
+| M10 | 42e4589 | [51134108120](https://github.com/pratiklachwani7-prog/RewindDB/actions/runs/51134108120), four jobs passed |
+| M11 | b9f6333 | [51135397320](https://github.com/pratiklachwani7-prog/RewindDB/actions/runs/51135397320), four jobs passed |
+| M12 | 0a9f012 | [51136260470](https://github.com/pratiklachwani7-prog/RewindDB/actions/runs/51136260470), four jobs passed |
+| M13 | 7bbce3d | [51139047192](https://github.com/pratiklachwani7-prog/RewindDB/actions/runs/51139047192), six jobs passed |
+
+Repository [pratiklachwani7-prog/RewindDB](https://github.com/pratiklachwani7-prog/RewindDB)
+is PUBLIC, explicitly approved by the user after initial safety inspection.
+Ownership, branch and remote SHA were checked. Initial main already matched the
+M8 baseline before this execution; it was not overwritten. No force push,
+visibility change, branch-protection bypass, deployment or credential disclosure.
+The final evidence/documentation commit follows the five milestone commits;
+`git log -1` and Actions for main identify that exact final checkpoint SHA/run.
+
+Documentation: current README/ROADMAP/status/handover, requirements/acceptance,
+API/concurrency/maintenance/CLI/CI contracts, benchmark evidence and learning index.
+Historical reports remain unchanged. 40 Markdown documents, longest 439 lines,
+all local file targets resolve; anchors/external URLs not checked. Six new learning
+topics bring the total to 23, all Not Started; no continuation split was needed.
+
+M12 medians: native PUT 1102.35 us, native DELETE 1067.56 us; mixed memory
+169205 aggregate operations/s versus native-synced mixed 4441.21. Maintenance
+reclaimed 82,480 redundant bytes (164,928 -> 82,448 total accounted bytes), no
+WAL event removed. See [methodology/raw evidence](../benchmarks/M12_REPORT.md);
+these are not production throughput or causal recovery-speed guarantees.
+
+Remaining verification limits: true allocator failure and uint64 exhaustion,
+hardware power cuts/Windows namespace durability, cold/large/concurrent scaling
+benchmarks, general adversarial-file security audit and independent reviewer.
+Sanitizers cover executed tests only. Next owner review concerns documented
+retention/maintenance limitations, concurrency lifetime contract and release
+claims; M14/M15 are not automatically started.
