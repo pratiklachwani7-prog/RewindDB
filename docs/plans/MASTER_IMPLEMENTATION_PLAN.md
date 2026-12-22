@@ -1,5 +1,10 @@
 # Master implementation plan
 
+M9-M13 continuation is explicitly authorized, including verified normal pushes.
+The user explicitly approved PUBLIC visibility. Reviewed sequential execution:
+[M9-M13 plan](M9_M13_EXECUTION.md); [current evidence](../verification/M9_M13_DELIVERY.md).
+No prior formal acceptance is fabricated; M14/M15 are outside this authorization.
+
 2026-12-22 M4-M8 continuation: all five milestones are explicitly authorized
 locally, sequentially. Reviewed execution/refinements are in
 [M4-M8 plan](M4_M8_EXECUTION.md); actual evidence is in the

@@ -22,8 +22,8 @@ reached stable storage. Callers must tolerate that uncertainty; no transaction o
 client retry deduplication is promised. File creation/publication also requires
 platform-specific namespace durability; a generic stream flush is insufficient.
 
-One process owns one database directory. Multi-process locking must be implemented
-before a persistent API is considered usable; M2 owns only memory. One mutation
+One process owns a WAL via native file ownership. M9 separately synchronizes threads
+on each live instance across candidate construction, sync and publication. One mutation
 per committed frame, no group commit or multi-key transaction initially.
 
 Replay validates the full header and each frame. Revisions are sequential and

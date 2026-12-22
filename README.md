@@ -3,17 +3,17 @@
 <!-- CURRENT_CHECKPOINT -->
 ## Current continuation checkpoint
 
-M1-M12 implemented and locally verified; formal owner acceptance pending. Debug/Release 24/24 registrations each. M9-M11 published with four hosted jobs green each; M12 push pending.
+M1-M12 implemented and locally verified; M13 implemented/local checks passed, hosted verification pending; formal owner acceptance pending. Debug/Release 26/26 registrations each. M9-M12 published with hosted jobs green; M13 hosted verification pending.
 
 Current authority: sequential M9-M13, including verified normal pushes. Public publication explicitly approved; no force push or visibility change.
 
-Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M13.
+Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: finish M13 exact-SHA hosted checks.
 <!-- /CURRENT_CHECKPOINT -->
 
 A C++20 key-value database engine being developed toward persistent, revisioned
 time-travel queries. It implements its own core, without an underlying database.
 
-**Current checkpoint:** M1-M12 implemented and locally verified; formal owner acceptance pending. Debug/Release 24/24 registrations each. M9-M11 published with four hosted jobs green each; M12 push pending.
+**Current checkpoint:** M1-M12 implemented and locally verified; M13 implemented/local checks passed, hosted verification pending; formal owner acceptance pending. Debug/Release 26/26 registrations each. M9-M12 published with hosted jobs green; M13 hosted verification pending.
 
 ## Build locally
 
@@ -48,7 +48,7 @@ generator, pass `--config Debug` to the build, `-C Debug` to CTest, and run
 
 ```mermaid
 flowchart LR
-    CLIENT[Examples / future CLI] --> API[Database / PersistentDatabase API]
+    CLIENT[Examples and CLI] --> API[Database / PersistentDatabase API]
     API --> V[Hash index of owned per-key version chains]
     API --> W[Native WAL and strict recovery]
     W --> S[Validated full-history snapshots]
@@ -59,8 +59,9 @@ Revisions are global mutation counters, starting at one. Missing reads/deletes
 return absence; empty values are valid. Binary keys/values are owned by the store.
 Initial limits are 1,024 bytes per nonempty key and 1 MiB per value. Shared reader/exclusive writer locks synchronize calls; join users before destruction. There is no network API,
 authentication layer or encryption. PersistentDatabase requests native file sync
-before acknowledging mutations; power-loss certification and Linux execution
-are not claimed. Full WAL is retained; Windows namespace/OneDrive durability has
+before acknowledging mutations. Windows/MSVC and Ubuntu/GCC hosted checks are
+recorded per pushed revision; physical power-loss certification is not claimed.
+Full WAL is retained; Windows namespace/OneDrive durability has
 not been certified. Snapshot capacity is explicitly limited to 64 MiB.
 
 ## Engineering navigation
@@ -91,8 +92,10 @@ not been certified. Snapshot capacity is explicitly limited to 64 MiB.
 
 Bounded benchmark results and raw trials are linked above; they are not capacity
 guarantees. No license grant has been selected. Repository creation was previously
-blocked by token permissions. Publication is explicitly excluded from M4-M8;
-no retry, push or hosted CI result is claimed.
+blocked by token permissions. The current M9-M13 mission authorizes verified
+publication, and the user explicitly approved PUBLIC visibility. Repository:
+[pratiklachwani7-prog/RewindDB](https://github.com/pratiklachwani7-prog/RewindDB).
+[Current verification and CI](docs/verification/M9_M13_DELIVERY.md).
 
 ## Working API example
 

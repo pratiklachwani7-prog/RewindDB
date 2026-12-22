@@ -17,8 +17,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, verified via GitHub API
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.config }}
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DREWINDDB_BUILD_BENCHMARKS=ON
       - name: Build
         run: cmake --build build --config ${{ matrix.config }} --parallel 1
       - name: Test
@@ -31,3 +32,44 @@ jobs:
         run: ./build/${{ matrix.config }}/rewinddb_example.exe
       - name: Documentation checks
         run: python scripts/check_docs.py
+      - name: Workflow policy
+        run: python scripts/check_workflow.py
+      - name: Historical secret-pattern hygiene
+        run: python scripts/scan_secrets.py --history
+  address-undefined:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DREWINDDB_SANITIZER=address
+      - name: Build
+        run: cmake --build build --parallel 1
+      - name: Full instrumented suite
+        run: ctest --test-dir build --output-on-failure
+  thread-sanitizer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Probe supported runtime
+        id: probe
+        run: python scripts/probe_tsan.py
+      - name: Configure
+        if: steps.probe.outputs.supported == 'true'
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DREWINDDB_SANITIZER=thread
+      - name: Build concurrency target
+        if: steps.probe.outputs.supported == 'true'
+        run: cmake --build build --target concurrency_tests --parallel 1
+      - name: Instrumented concurrency test
+        if: steps.probe.outputs.supported == 'true'
+        run: ctest --test-dir build -R '^concurrency.contract$' --output-on-failure

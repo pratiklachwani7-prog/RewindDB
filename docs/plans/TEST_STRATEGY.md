@@ -1,5 +1,12 @@
 # Test strategy
 
+M9-M13 adds synchronized API/close contention, full-retention checkpoint maintenance,
+real CLI transcripts, bounded mixed benchmarks, workflow policy and docs registration.
+Original 18 cases remain unchanged. Final local suite has 26 registrations; hosted
+Windows/MSVC and Ubuntu/GCC jobs plus Linux sanitizer qualification are recorded
+per exact SHA in [current evidence](../verification/M9_M13_DELIVERY.md). A recognized
+unsupported TSan startup probe is a disclosed deferred check, never a clean race run.
+
 M4-M8 extension: original 18 cases retained. `storage.contract` groups golden codec,
 file validation, native I/O failures/ownership, every short-tail/snapshot prefix,
 explicit repair, full-history snapshots and linear-model index/rebuild equivalence.

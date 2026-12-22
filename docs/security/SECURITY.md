@@ -1,6 +1,6 @@
 # Security and data integrity
 
-M8 is a local, single-thread-confined library. It has no listener, authentication,
+M9-M13 is a local library with synchronized instance operations. It has no listener, authentication,
 authorization, encryption or security boundary between callers.
 Treat all keys and values as arbitrary binary bytes and never execute their content.
 

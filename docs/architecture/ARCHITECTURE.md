@@ -1,18 +1,19 @@
 # Architecture
 
-Baseline: M8 local persistent historical core. Concurrency/compaction remain planned.
+Baseline: M9-M13 persistent historical core with synchronized instance operations,
+full-history maintenance, real CLI, bounded benchmarks and automated quality gates.
 
 ```mermaid
 flowchart TD
-    E[Examples now / CLI M11] --> API[Database / PersistentDatabase API]
+    E[Examples and CLI] --> API[Database / PersistentDatabase API]
     API --> CORE[Hash index of append-only per-key version chains M3]
     API --> WAL[Validated codec and native WAL]
     WAL --> IO[Native file and sync adapter]
     SNAP[Full-history checkpoint M7] --> CORE
     REC[Strict replay / explicit tail repair M6-M7] --> WAL
     REC --> SNAP
-    LOCK[Database lock M9] -.-> API
-    COMPACT[Compaction M10] -.-> SNAP
+    LOCK[Shared-reader / exclusive-writer locks M9] --> API
+    COMPACT[Redundant-checkpoint maintenance M10] --> SNAP
 ```
 
 The API owns state and validates every input. Version management assigns logical
@@ -51,6 +52,8 @@ the record did not commit. Snapshot publication preserves the complete WAL.
 
 No global state. A database object is noncopyable/nonmovable to keep identity and
 future file ownership unambiguous. Results are copies. Destruction uses container
-RAII. M3 operations are thread confined. See [API](API_DESIGN.md),
+RAII. Public operations synchronize instance access; callers join users before
+destruction. Scoped fault-callback ownership is thread-local metadata, not global
+database data. See [API](API_DESIGN.md),
 [storage](STORAGE_ENGINE.md), [versioning](VERSIONING.md),
 [WAL](WAL_DESIGN.md) and [recovery](RECOVERY.md).

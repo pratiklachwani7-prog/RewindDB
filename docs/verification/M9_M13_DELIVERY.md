@@ -71,3 +71,16 @@ sizes and retained history match across runs. No artificial timing thresholds or
 invented percentiles. Original M8 evidence preserved; no M12 engine optimization.
 Warm-cache ordered phases limit causality; repeated same-WAL open variation is
 explicitly disclosed rather than claimed as compaction speedup. Sync remains on.
+Debug/Release 24/24 and both examples passed; M12 published `0a9f012`, remote SHA
+matched. Hosted run 51136260470 passed all four platform/configuration jobs.
+
+## M13 automated testing/CI
+
+Policy RED: existing workflow lacked fetch-depth:0 for historical hygiene. Updated
+workflow passes local policy, uses read-only permission/pinned checkout, builds
+benchmark code, and adds document/history checks plus Linux ASan/UBSan and conditional
+TSan. No tests, warnings or security protections disabled. Instrumentation flags
+are optional/explicit CMake settings, propagated to library and consumers.
+TSan startup support is probed separately; a recognized unsupported runtime is
+reported as deferred rather than falsely called a clean test. [CI contract](../architecture/CI.md).
+Hosted verification remains pending until the exact-SHA run completes.

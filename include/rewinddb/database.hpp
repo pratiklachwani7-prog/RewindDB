@@ -48,7 +48,7 @@ private:
     ErrorCode code_;
 };
 
-// Single-thread confined, in-memory only. Read results own their bytes.
+// Instance calls are synchronized; join users before destruction. In-memory only.
 // Stored version chains are append-only; no implicit history retention cutoff.
 class Database final {
 public:

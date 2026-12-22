@@ -21,6 +21,8 @@ Concurrent access: [locking and lifetime](#shared-locks-linearizability-and-clos
 Maintenance: [full-history compaction](#full-history-retention-and-redundant-checkpoints).
 Developer interface: [safe command parsing](#bounded-cli-parsing-and-binary-representation).
 Performance: [mixed throughput](#mixed-throughput-write-amplification-and-variability).
+Automation: [CI gates](#continuous-integration-and-reproducible-quality-gates),
+[sanitizer limits](#sanitizers-and-supported-runtime-probes).
 
 ## SDLC and traceability
 
@@ -399,3 +401,39 @@ Performance: [mixed throughput](#mixed-throughput-write-amplification-and-variab
   Why report workload mix? How can locking limit scaling despite more threads?
 - Resources: [raw trials](docs/benchmarks/M12_CURRENT.csv),
   [summary tool](scripts/summarize_benchmark.py).
+
+## Continuous integration and reproducible quality gates
+
+- Category: DevOps/testing. Priority: HIGH. Status: Not Started.
+- Explanation: every pushed revision triggers controlled build/test jobs; results
+  belong to the exact source SHA and environment, not merely the workflow file.
+- Why: local Windows success did not expose prior MSVC/Linux portability warnings.
+- Used: [workflow](.github/workflows/ci.yml), [policy](scripts/check_workflow.py).
+- Details: pinned checkout, read-only token, no persisted credentials, full history
+  for hygiene, Debug/Release platform matrix and explicit test failure propagation.
+- Trade-offs: more coverage costs runner time; bounded fixtures/serial builds limit
+  resources. Pattern scans detect known shapes, not every possible credential.
+- Mistakes: claiming cross-platform success from configuration alone, weakening
+  warnings, running PR-target code with secrets, assuming local and remote SHAs match.
+- Interview questions: Why pin actions? Why least privilege? Why scan history?
+  How do CI checks differ from formal acceptance and release approval?
+- Resources: [CI documentation](docs/architecture/CI.md),
+  [publication evidence](docs/verification/M9_M13_DELIVERY.md).
+
+## Sanitizers and supported runtime probes
+
+- Category: C++ correctness tools. Priority: HIGH. Status: Not Started.
+- Explanation: compiler instrumentation detects classes of runtime memory/undefined
+  behavior or data races, but needs a compatible compiler, runtime and address layout.
+- Why: bounded tests can pass while undefined behavior or races remain hidden.
+- Used: optional CMake address/thread modes and [TSan probe](scripts/probe_tsan.py).
+- Details: ASan/UBSan runs full tests; TSan checks concurrent operations separately.
+  A known race-free probe distinguishes recognized startup incompatibility from
+  a real test failure. Never suppress unknown errors or change runner security settings.
+- Trade-offs: instrumentation costs memory/time; unavailable runtime means deferred
+  evidence, not success. A clean run covers executed paths, not a universal proof.
+- Mistakes: mixing address/thread sanitizers, treating a skipped probe as a pass,
+  hiding failures with continue-on-error, assuming MinGW matches Linux support.
+- Interview questions: ASan versus UBSan versus TSan? Why use separate jobs?
+  What can a clean run prove? Why retain unsupported-runtime diagnostics?
+- Resources: [CMake](CMakeLists.txt), [CI contract](docs/architecture/CI.md).

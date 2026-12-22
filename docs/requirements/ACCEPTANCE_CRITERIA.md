@@ -14,8 +14,8 @@ These are behavioral gates, not claims that every feature exists.
 | A08 | Persist committed writes, reopen twice; same latest/history and next revision N+1. | F08-F09 | `storage.contract`, `example.persistent`, `recovery.process_kill`; verified locally |
 | A09 | Inject interruption at every frame boundary and byte position; only validated committed prefix recovered, corruption refused, recovery repeat stable. | F10, N03 | `storage.contract`, `recovery.process_kill`; verified locally |
 | A10 | Snapshot and reopen with WAL suffix; retained GET AT/HISTORY answers match original; damaged snapshot rejected. | F11 | `storage.contract`, `recovery.process_kill`, `example.persistent`; verified locally |
-| A11 | Bounded mixed threaded operations; unique ordered revisions and valid linearization; supported race detector clean. | F12 | M9 planned |
-| A12 | Compact fixture; all retained query answers unchanged, expired queries report explicit retention error. | F13 | M10 planned |
+| A11 | Bounded mixed threaded operations; unique ordered revisions and valid linearization; supported race detector qualification recorded separately. | F12 | `concurrency.contract`, hosted normal suites; TSan conditional on supported runtime |
+| A12 | Full-retention maintenance leaves every historical answer unchanged; a future retention policy must explicitly report expiry rather than absence. | F13 | `maintenance.contract`, concurrent maintenance and process-kill checks; no retention floor introduced |
 | A13 | Clean configure/build/CTest/example using documented commands succeeds with one build job. | N05, N07, N11 | M1-M2 evidence |
 
 Revision overflow must be checked before mutation. Exhaustion of all uint64

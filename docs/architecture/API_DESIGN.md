@@ -20,7 +20,7 @@ public:
     optional<Revision> erase(string_view key);
     bool exists(string_view key) const;
     vector<Version> history(string_view key) const;
-    Revision current_revision() const noexcept;
+    Revision current_revision() const;
 };
 }
 ```
@@ -37,7 +37,8 @@ overflow and allocation failure leave logical state unchanged. Missing keys are
 normal optional results. No validation applies to `current_revision()`.
 
 Database owns all state, has default construction/destruction and disallows copy
-and move. Inputs need only live for the call. Use one thread or external locking.
+and move. Inputs need only live for the call. Instance calls are synchronized;
+join all users before destruction. See [concurrency](CONCURRENCY.md).
 Database stays in-memory; persistent lifecycle is a separate wrapper below.
 
 ## Historical reads and history
@@ -83,13 +84,20 @@ Include `rewinddb/storage.hpp` for codec/error definitions and
   corrupt records refuse repair. No-op if no short tail remains.
 
 `storage::StorageError::code()` distinguishes io, corrupt, unsupported,
-incomplete_tail, locked and failed. Native OS details are not a portable contract.
+incomplete_tail, locked, failed and closed. Native OS details are not a portable contract.
 Allocation failures before file mutation leave the prior logical state intact.
 An I/O error can leave an uncertain complete record or partial tail on disk.
 Complete unacknowledged records may reappear on reopen; no retry deduplication.
 
 IoOptions exposes optional native-stage callbacks and bounded write chunk sizes
 for owned fault tests. Default has no hooks. Callbacks must not reenter mutation,
-snapshot or maintenance. All APIs remain thread confined; no multi-key transactions.
+snapshot or maintenance. Instance calls are synchronized; no multi-key transactions.
 File-content sync/namespace limitations are in [WAL](WAL_DESIGN.md) and
 [snapshot ADR](../adr/003-snapshot-publication.md); power-loss certification is absent.
+
+M9 adds idempotent close(), which waits for active calls and makes later operations
+return the typed closed error. Do not race destruction with object use. Read-only
+same-owner fault-hook observations are supported; mutation/close reentry is refused.
+M10 compact() returns before_bytes, after_bytes, elapsed_us and removed_snapshot;
+it validates the full retained WAL and optional checkpoint, reclaims only the
+duplicate checkpoint and never prunes events. [Maintenance contract](COMPACTION.md).

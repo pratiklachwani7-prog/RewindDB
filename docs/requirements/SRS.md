@@ -1,6 +1,12 @@
 # Software Requirements Specification
 
-Status: baseline established 2026-12-21, extended through authorized M8 on 2026-12-22.
+Current authorized extension: M9-M13 concurrency, full-history maintenance, real
+CLI, bounded benchmark evidence and automated checks. PUBLIC publication is now
+explicitly approved. Formal owner acceptance remains pending independently.
+See [concurrency](../architecture/CONCURRENCY.md), [maintenance](../architecture/COMPACTION.md),
+[CLI](../architecture/CLI.md) and [CI](../architecture/CI.md).
+
+Status: baseline established 2026-12-21, extended through authorized M9-M13 on 2026-12-23.
 
 ## Problem and purpose
 
@@ -57,8 +63,8 @@ approved in an updated baseline before implementation.
 
 ## Consistency and lifecycle
 
-M1-M8 are single-thread confined; all access to one object requires external
-serialization. Separate instances are independent. Revisions are global within
+M9 synchronizes public instance calls with shared/exclusive locks; destruction
+requires users joined first. Separate instances are independent. Revisions are global within
 one object, reset with a new in-memory instance, and are logical sequence numbers,
 not wall-clock timestamps. PersistentDatabase restores numbering/history on open;
 Database remains volatile unless explicitly exported/loaded.
