@@ -1,16 +1,16 @@
 # Architecture
 
-Baseline: M3 in-memory historical core. Disk/concurrency components remain planned.
+Baseline: M8 local persistent historical core. Concurrency/compaction remain planned.
 
 ```mermaid
 flowchart TD
-    E[Example now / CLI M11] --> API[Database API]
+    E[Examples now / CLI M11] --> API[Database / PersistentDatabase API]
     API --> CORE[Hash index of append-only per-key version chains M3]
-    CORE -. M4-M6 .-> WAL[Codec and WAL]
+    API --> WAL[Validated codec and native WAL]
     WAL --> IO[Native file and sync adapter]
-    SNAP[Snapshot manager M7] -.-> CORE
-    REC[Recovery coordinator M6-M7] -.-> WAL
-    REC -.-> SNAP
+    SNAP[Full-history checkpoint M7] --> CORE
+    REC[Strict replay / explicit tail repair M6-M7] --> WAL
+    REC --> SNAP
     LOCK[Database lock M9] -.-> API
     COMPACT[Compaction M10] -.-> SNAP
 ```
@@ -32,9 +32,10 @@ flowchart LR
     E --> F[Return revision]
 ```
 
-M3 has no persistence. Durable flow will insert append + OS sync before logical
-publication; after a successful sync, an application failure requires reopening
-through recovery rather than pretending the record did not commit.
+Database is memory-only or explicitly exported; PersistentDatabase prepares a full
+candidate, appends + native-syncs, then swaps the ready candidate into visibility.
+Failure after sync requires reopening through recovery rather than pretending
+the record did not commit. Snapshot publication preserves the complete WAL.
 
 ## Boundaries
 
@@ -42,6 +43,11 @@ through recovery rather than pretending the record did not commit.
 - `src/database.cpp`: validation, mutation sequencing, version index, binary search.
 - `tests/database_tests.cpp`: public behavior, independent expected values.
 - `examples/basic.cpp`: executable developer example.
+- `src/storage.cpp`: framed codec, bounded validation, export/import.
+- `src/native_file.cpp`: RAII process ownership, native append/sync/replace.
+- `src/persistent.cpp`: publication, strict replay, inspection/repair, checkpoint lifecycle.
+- `src/snapshot.cpp`: versioned full-history snapshot codec/integrity/capacity.
+- `examples/persistent.cpp`: owned-temporary WAL/snapshot reopen session.
 
 No global state. A database object is noncopyable/nonmovable to keep identity and
 future file ownership unambiguous. Results are copies. Destruction uses container

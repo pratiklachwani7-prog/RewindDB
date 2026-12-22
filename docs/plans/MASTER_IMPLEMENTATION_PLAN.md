@@ -1,5 +1,12 @@
 # Master implementation plan
 
+2026-12-22 M4-M8 continuation: all five milestones are explicitly authorized
+locally, sequentially. Reviewed execution/refinements are in
+[M4-M8 plan](M4_M8_EXECUTION.md); actual evidence is in the
+[consolidated report](../verification/M4_M8_DELIVERY.md). Formal acceptance stays
+pending for M1-M8. M4 now includes explicit non-durable save/load, followed by
+M5 native live-WAL ownership/sync. Publication is excluded from this mission.
+
 Baseline 2026-12-21. Initial authorization covers M1-M2, then a review checkpoint.
 Requirements, feasibility and architecture precede this plan. Each later milestone
 must revisit its assumptions and add a focused implementation plan before code.

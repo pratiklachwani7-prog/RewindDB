@@ -38,8 +38,7 @@ normal optional results. No validation applies to `current_revision()`.
 
 Database owns all state, has default construction/destruction and disallows copy
 and move. Inputs need only live for the call. Use one thread or external locking.
-No disk path constructor or open/close API exists in M3. Later persistence errors
-will need typed I/O/corruption outcomes and an explicit failed/reopen lifecycle.
+Database stays in-memory; persistent lifecycle is a separate wrapper below.
 
 ## Historical reads and history
 
@@ -57,3 +56,40 @@ the header, with four-space indentation and the existing attached-brace style.
 
 Historical semantics are specified in [VERSIONING.md](VERSIONING.md). CLI command
 grammar will be finalized in M11; binary data needs an explicit encoding there.
+
+## M4-M8 persistence and recovery API
+
+Include `rewinddb/storage.hpp` for codec/error definitions and
+`rewinddb/persistent.hpp` for the live database. These are real APIs, not CLI syntax.
+
+- `Database::save(path) const`: exclusive new-file full-history export. Refuses
+  overwrite, checks writes/close, preserves partial output after failure. No native
+  sync or live-write durability claim for this API.
+- `Database::load(path)`: static factory returning `unique_ptr<Database>` after
+  strict format/sequence/checksum/tombstone validation. Missing files are errors.
+- `PersistentDatabase(path, IoOptions = {})`: creates a new WAL or strictly opens
+  existing storage, obtains exclusive process ownership for its lifetime, validates
+  optional `<path>.snapshot` against the WAL and reconstructs state. Noncopyable.
+- PUT/GET/GET AT/DELETE/EXISTS/HISTORY/current_revision use the established value
+  contracts. Mutations prepare memory before append/native sync, publish afterward.
+  Append/sync/publication-hook failure poisons all operations until reopen.
+- `snapshot()`: publish a validated full-history checkpoint; full WAL retained.
+  Explicit 64 MiB snapshot capacity; failure never silently prunes history.
+- Static `inspect(path)`: inspect WAL under exclusive ownership without creating,
+  truncating or modifying bytes. Returns head/valid_bytes/incomplete_tail. It
+  reports WAL health, not a claim that any adjacent snapshot is valid.
+- Static `repair_tail(path, evidence)`: explicit action only; validate prefix,
+  copy/sync original evidence to a new path, then truncate/sync source. Complete
+  corrupt records refuse repair. No-op if no short tail remains.
+
+`storage::StorageError::code()` distinguishes io, corrupt, unsupported,
+incomplete_tail, locked and failed. Native OS details are not a portable contract.
+Allocation failures before file mutation leave the prior logical state intact.
+An I/O error can leave an uncertain complete record or partial tail on disk.
+Complete unacknowledged records may reappear on reopen; no retry deduplication.
+
+IoOptions exposes optional native-stage callbacks and bounded write chunk sizes
+for owned fault tests. Default has no hooks. Callbacks must not reenter mutation,
+snapshot or maintenance. All APIs remain thread confined; no multi-key transactions.
+File-content sync/namespace limitations are in [WAL](WAL_DESIGN.md) and
+[snapshot ADR](../adr/003-snapshot-publication.md); power-loss certification is absent.

@@ -9,11 +9,22 @@
 | B+ tree / LSM | workload dependent | significant maintenance | supports ranges | unnecessary for first scope |
 
 K is keys ever successfully written, V is events retained for one key, and N is
-total retained events. Hashing/lookup copies cost O(key bytes); copying a returned
+total retained events. Hashing costs O(key bytes); copying a returned
 value adds O(value bytes). These costs apply beyond the entry-count bounds above.
 GET AT performs binary search within a chain and copies only the selected value.
 HISTORY copies V records and all their value bytes. No iteration order across
 unordered-map keys is promised.
+
+M8 uses transparent string_view hashing/equality: read lookups borrow the input
+without allocating a temporary string. New keys still acquire owned storage.
+Per-key vector and binary-search semantics are unchanged. A linear reference-event
+scan is compared against all historical boundaries after snapshot/suffix rebuild.
+See [measurements](../benchmarks/M8_REPORT.md).
+
+The persistent wrapper prepares a full copied candidate before each mutation,
+adding O(total retained bytes/events) work and temporary memory beyond in-memory
+append cost. This is intentional exception-safety simplicity, not a scalability
+claim. Snapshot creation copies/sorts events; open validates full WAL and snapshot.
 
 Memory is O(K + N + retained key/value bytes), including values before deletions.
 The per-input key/value limits are unchanged; total record count and retained

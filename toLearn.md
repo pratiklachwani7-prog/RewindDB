@@ -16,6 +16,7 @@ Storage continuation: [serialization](#binary-serialization-endianness-and-crc32
 Native I/O: [WAL publication](#native-wal-ownership-and-commit-publication).
 Recovery: [controlled crash recovery](#recovery-prefixes-and-explicit-tail-repair).
 Checkpoints: [snapshot publication](#full-history-snapshots-and-atomic-replacement).
+Measurement: [bounded benchmarking](#bounded-benchmarks-and-transparent-hash-lookup).
 
 ## SDLC and traceability
 
@@ -138,7 +139,8 @@ Checkpoints: [snapshot publication](#full-history-snapshots-and-atomic-replaceme
 - Explanation: record the intended committed mutation on disk before exposing it
   as a durable result; replay valid records after a crash.
 - Why: memory state and buffered streams can disappear on process or power failure.
-- RewindDB use: design only in M4-M6; no file I/O in the current core.
+- RewindDB use: M5-M7 now implement native WAL sync/replay and checkpoints in
+  PersistentDatabase; Database remains the memory-only core/export API.
 - Details: complete framed bytes, native OS sync, then no-fail memory publication;
   validate lengths/checksum/revisions; distinguish damaged records from short tails.
 - Trade-off: syncing each mutation costs latency; batching needs a separate contract.
@@ -302,3 +304,22 @@ Checkpoints: [snapshot publication](#full-history-snapshots-and-atomic-replaceme
   tombstones belong in snapshots? What differs between a snapshot and compaction?
 - Resources: [ADR 003](docs/adr/003-snapshot-publication.md),
   [recovery flow](docs/architecture/RECOVERY.md).
+
+## Bounded benchmarks and transparent hash lookup
+
+- Category: Performance/algorithms. Priority: HIGH. Status: Not Started.
+- Explanation: measure a reproducible small workload before/after a targeted
+  change; transparent hashing accepts string_view without making a lookup string.
+- Why: complexity alone does not reveal allocation and native-sync costs.
+- Used: [benchmark](benchmarks/bounded.cpp), [index](include/rewinddb/database.hpp).
+- Details: three sequential Release trials, same 128-key/four-version workload,
+  checked result checksum/file sizes; median per-operation times and peak process
+  memory. Differential linear-event tests preserve all historical answers.
+- Trade-offs: read-copy removal helps this workload; owned results still cost
+  copies. Native sync/full candidate copies still cost writes. Snapshots can add I/O.
+- Mistakes: comparing different datasets, timing Debug, treating three warm trials
+  as universal guarantees, reporting process memory as engine-only heap.
+- Interview questions: Why measure before optimizing? What makes a hash transparent?
+  Why retain raw trials? Why can a snapshot make startup slower?
+- Resources: [raw results/report](docs/benchmarks/M8_REPORT.md),
+  [comparison script](scripts/compare_benchmarks.py).

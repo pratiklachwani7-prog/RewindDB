@@ -60,3 +60,8 @@ struct layout, enum representation, container pointers or padding. Per-key
 history has global revision gaps: M4 must reconstruct a globally ordered event
 stream across keys before writing/replaying sequential WAL records. Disk format
 validation and restart revision continuity remain M4-M6 work, not M3 features.
+
+M4-M8 continuation now implements that handoff: globally sorted exports, sequential
+WAL replay, full-history snapshots plus validated suffix reconstruction. Historical
+semantics are unchanged. No implicit retention floor, key pruning or revision reuse.
+See [API](API_DESIGN.md) and [delivery evidence](../verification/M4_M8_DELIVERY.md).

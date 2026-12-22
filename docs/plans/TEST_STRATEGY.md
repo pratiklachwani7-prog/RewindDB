@@ -1,5 +1,17 @@
 # Test strategy
 
+M4-M8 extension: original 18 cases retained. `storage.contract` groups golden codec,
+file validation, native I/O failures/ownership, every short-tail/snapshot prefix,
+explicit repair, full-history snapshots and linear-model index/rebuild equivalence.
+`recovery.process_kill` uses Python standard library to kill owned children at
+eight write/ownership/snapshot checkpoints; fixtures are isolated in temp dirs.
+`example.persistent` checks a real native WAL/snapshot suffix reopen. Final Debug
+and Release each pass 21 CTest registrations. [Evidence](../verification/M4_M8_DELIVERY.md).
+
+Optional bounded benchmarks live outside the correctness suite and use three
+sequential Release trials, raw CSV and checked result/file-size equivalence.
+No runtime timing thresholds, cold-start or physical power-loss certification.
+
 Initial seam: public `Database` methods authorized by the mission. The first test
 runner uses exceptions rather than C assert, so Release/NDEBUG retains checks.
 CTest invokes one named behavior at a time; unknown names must exit nonzero.

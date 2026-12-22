@@ -40,12 +40,11 @@ Revision Database::put(string_view key, string_view value) {
     const auto next = next_revision();
     // Prepare the event before appending; commit the counter only after success.
     Version candidate{next, VersionKind::put, string(value)};
-    const string owned_key(key);
-    const auto found = entries_.find(owned_key);
+    const auto found = entries_.find(key);
     if (found == entries_.end()) {
         vector<Version> chain;
         chain.push_back(move(candidate));
-        entries_.emplace(owned_key, move(chain));
+        entries_.emplace(string(key), move(chain));
     } else {
         found->second.push_back(move(candidate));
     }
@@ -55,7 +54,7 @@ Revision Database::put(string_view key, string_view value) {
 
 optional<Entry> Database::get(string_view key) const {
     validate_key(key);
-    const auto found = entries_.find(string(key));
+    const auto found = entries_.find(key);
     if (found == entries_.end()) {
         return nullopt;
     }
@@ -64,7 +63,7 @@ optional<Entry> Database::get(string_view key) const {
 
 optional<Revision> Database::erase(string_view key) {
     validate_key(key);
-    const auto found = entries_.find(string(key));
+    const auto found = entries_.find(key);
     if (found == entries_.end() || found->second.back().kind == VersionKind::tombstone) {
         return nullopt;
     }
@@ -79,7 +78,7 @@ optional<Entry> Database::get_at(string_view key, Revision revision) const {
     if (revision > revision_) {
         throw Error(ErrorCode::invalid_revision, "Requested revision exceeds database head");
     }
-    const auto found = entries_.find(string(key));
+    const auto found = entries_.find(key);
     if (found == entries_.end()) {
         return nullopt;
     }
@@ -96,13 +95,13 @@ optional<Entry> Database::get_at(string_view key, Revision revision) const {
 
 bool Database::exists(string_view key) const {
     validate_key(key);
-    const auto found = entries_.find(string(key));
+    const auto found = entries_.find(key);
     return found != entries_.end() && found->second.back().kind == VersionKind::put;
 }
 
 vector<Version> Database::history(string_view key) const {
     validate_key(key);
-    const auto found = entries_.find(string(key));
+    const auto found = entries_.find(key);
     if (found == entries_.end()) {
         return {};
     }

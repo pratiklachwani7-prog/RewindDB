@@ -6,11 +6,11 @@
 | M1 | Clean CMake build, runner negative check, CTest, runnable example, CI configuration | A13 | Locally verified; owner acceptance pending |
 | M2 | RED/GREEN record; A01-A06 pass; strict-warning Debug/Release; review and handover | F01-F06, N01,N05,N08 | Locally verified; owner acceptance pending |
 | M3 | Version/tombstone A07 cases plus M2 regression | F07 | Implemented and verified locally; owner acceptance pending |
-| M4 | Golden encoding/decoding and hostile-length/format tests | F08-F09,N10 | Planned |
-| M5 | Real append/sync/ownership tests and documented error lifecycle | F09,N02 | Planned |
-| M6 | A08-A09, kill tests, idempotence and corruption report | F08-F10,N03 | Planned |
-| M7 | A10 and snapshot publication failure tests | F11 | Planned |
-| M8 | Reproducible bounded index comparison with query equivalence | N04 | Planned |
+| M4 | Golden codec, malformed/truncated data, binary history save/load | F08-F09,N10 | Verified locally; owner acceptance pending |
+| M5 | Native sync, short writes, writer exclusion, failed-handle/reopen lifecycle | F09,N02 | Verified locally; owner acceptance pending |
+| M6 | A08-A09, every tail offset, evidence-preserving repair, process kills | F08-F10,N03 | Verified locally; owner acceptance pending |
+| M7 | A10, snapshot/WAL conflicts, truncation, publication fault/kills | F11 | Verified locally; owner acceptance pending |
+| M8 | Raw baseline/candidate trials and linear-model historical equivalence after rebuild | N04 | Verified locally; owner acceptance pending |
 | M9 | A11, linearization evidence, supported race detector | F12 | Planned |
 | M10 | A12 and interrupted compaction preservation | F13,N06 | Planned |
 | M11 | CLI transcript suite and command documentation | F14 | Planned |

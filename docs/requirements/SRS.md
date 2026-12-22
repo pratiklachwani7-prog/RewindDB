@@ -1,6 +1,6 @@
 # Software Requirements Specification
 
-Status: baseline established 2026-12-21, extended through authorized M3 on 2026-12-22.
+Status: baseline established 2026-12-21, extended through authorized M8 on 2026-12-22.
 
 ## Problem and purpose
 
@@ -13,7 +13,8 @@ and deletion markers so a caller can reconstruct a key at a previous revision.
 The project demonstrates storage layout, indexing, recovery, synchronization and
 measurement by implementing its own engine. It does not wrap another database.
 The M2 executable held current values in memory. M3 retains all mutation events
-in memory and exposes historical lookup; storage remains entirely volatile.
+in memory and exposes historical lookup. M4-M8 add explicit export/import and a
+native WAL-backed wrapper with strict recovery, full-history snapshots and measured indexing.
 
 ## Functional requirements
 
@@ -56,10 +57,11 @@ approved in an updated baseline before implementation.
 
 ## Consistency and lifecycle
 
-M1-M3 are single-thread confined; all access to one object requires external
+M1-M8 are single-thread confined; all access to one object requires external
 serialization. Separate instances are independent. Revisions are global within
 one object, reset with a new in-memory instance, and are logical sequence numbers,
-not wall-clock timestamps. M3 adds historical lookup, with no disk lifecycle.
+not wall-clock timestamps. PersistentDatabase restores numbering/history on open;
+Database remains volatile unless explicitly exported/loaded.
 Details: [versioning](../architecture/VERSIONING.md).
 
 ## Change control
@@ -71,3 +73,6 @@ changes update requirements, ADRs, acceptance criteria and plan before code.
 The 2026-12-22 mission explicitly authorizes M3 local work and local commits;
 formal owner acceptance of M1-M3 remains a separate decision. Publication is not
 retried while the previously recorded credential failure is unresolved.
+The subsequent M4-M8 mission explicitly authorizes sequential local engineering
+and commits; no mandatory formal-acceptance label is inferred. Publication is
+explicitly excluded. All M1-M8 formal owner acceptances remain pending.

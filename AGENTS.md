@@ -16,3 +16,5 @@
 - Publication for the initial repository/commit is authorized by the current user.
   Future publication must follow the authorization in its own session.
 - Conventional Commits; inspect staged diff and secrets; never commit builds/data.
+- The M4-M8 mission explicitly excludes publication. Preserve formal owner
+  acceptance as pending; do not advance to M9 without its own authorization.

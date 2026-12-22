@@ -30,3 +30,11 @@ preserving M2 semantics and limits. Verify Debug/Release, update the example,
 learning notes and owner acceptance report; commit locally. Formal acceptance
 stays pending. No disk, WAL, recovery, snapshots, compaction or concurrency work.
 The user also requests `using namespace std;` style throughout the C++ code.
+
+## Authorized M4-M8 continuation
+
+Sequential local export/import, WAL/native sync, recovery/fault tests, snapshots
+and measured indexing are implemented. Publication is explicitly excluded. Formal
+owner acceptance remains pending. M9 onward needs its own authorization. Full WAL
+is retained; no compaction/retention or thread-safe access is introduced. Evidence:
+[consolidated report](../verification/M4_M8_DELIVERY.md).

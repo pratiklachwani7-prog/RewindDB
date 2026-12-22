@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -74,7 +75,11 @@ public:
 private:
     [[nodiscard]] Revision next_revision() const;
     friend class PersistentDatabase;
-    unordered_map<string, vector<Version>> entries_;
+    struct KeyHash {
+        using is_transparent = void;
+        size_t operator()(string_view key) const noexcept { return hash<string_view>{}(key); }
+    };
+    unordered_map<string, vector<Version>, KeyHash, equal_to<>> entries_;
     Revision revision_{0};
 };
 

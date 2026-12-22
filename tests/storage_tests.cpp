@@ -169,6 +169,12 @@ void recovery() {
         check(!db.get("a") && db.get_at("a", 1)->value == "one" && db.put("a", "new") == 4,
               "repair retains tombstones, history and revision continuation");
     }
+    const auto blocked = fixture.root / "blocked-tail.wal";
+    fs::copy_file(path, blocked);
+    { ofstream out(blocked, ios::binary | ios::app); out.write(frame.data(), 3); }
+    error(storage::Code::io, [&] { (void)PersistentDatabase::repair_tail(blocked, path); });
+    check(fs::file_size(blocked) == size + 3 && Database::load(path)->current_revision() == 3,
+          "failed evidence preservation must not truncate source or overwrite evidence");
     const auto corrupt = fixture.root / "corrupt.wal";
     fs::copy_file(path, corrupt);
     { fstream out(corrupt, ios::binary | ios::in | ios::out); out.seekp(22); out.put('\x40'); }
@@ -209,6 +215,15 @@ void snapshots() {
     ifstream original(checkpoint, ios::binary);
     const string bytes((istreambuf_iterator<char>(original)), istreambuf_iterator<char>());
     original.close();
+    for (const size_t field : {size_t(8), size_t(20)}) {
+        auto future = bytes;
+        ++future[field];
+        const auto crc = storage::crc32(string_view(future).substr(0, future.size() - 4));
+        for (int i = 0; i < 4; ++i)
+            future[future.size() - 4 + static_cast<size_t>(i)] = static_cast<char>((crc >> (8 * i)) & 255U);
+        { ofstream out(checkpoint, ios::binary | ios::trunc); out << future; }
+        error(storage::Code::unsupported, [&] { PersistentDatabase db(path); });
+    }
     for (size_t cut = 0; cut < bytes.size(); ++cut) {
         { ofstream out(checkpoint, ios::binary | ios::trunc); out.write(bytes.data(), static_cast<streamsize>(cut)); }
         error(storage::Code::corrupt, [&] { PersistentDatabase db(path); });
@@ -248,9 +263,61 @@ void snapshots() {
         db.snapshot();
     }
 }
+void index_equivalence() {
+    Fixture fixture;
+    const auto path = fixture.root / "index.wal";
+    vector<storage::Record> reference;
+    vector<string> keys;
+    for (int i = 0; i < 16; ++i) keys.push_back(string(80, 'k') + '\0' + to_string(i));
+    {
+        PersistentDatabase db(path);
+        auto put = [&](const string& key, string value) {
+            const auto expected = static_cast<Revision>(reference.size()) + 1;
+            check(db.put(key, value) == expected, "index workload global revision");
+            reference.push_back({key, {expected, VersionKind::put, move(value)}});
+        };
+        for (int round = 0; round < 3; ++round) {
+            for (const auto& key : keys) put(key, string("v\0", 2) + to_string(round));
+            if (round == 0) db.snapshot();
+        }
+        for (size_t i = 0; i < keys.size(); i += 3) {
+            const auto expected = static_cast<Revision>(reference.size()) + 1;
+            check(db.erase(keys[i]) == expected, "index tombstone revision");
+            reference.push_back({keys[i], {expected, VersionKind::tombstone, {}}});
+        }
+        for (size_t i = 0; i < keys.size(); i += 6) put(keys[i], "");
+    }
+    for (int pass = 0; pass < 2; ++pass) {
+        PersistentDatabase db(path);
+        for (const auto& key : keys) {
+            for (Revision boundary = 0; boundary <= reference.size(); ++boundary) {
+                optional<Entry> expected;
+                for (const auto& record : reference) {
+                    if (record.key == key && record.event.revision <= boundary) {
+                        if (record.event.kind == VersionKind::tombstone) expected.reset();
+                        else expected = Entry{record.event.value, record.event.revision};
+                    }
+                }
+                const auto actual = db.get_at(key, boundary);
+                check(actual.has_value() == expected.has_value(), "index differential presence");
+                if (actual) check(actual->value == expected->value && actual->revision == expected->revision,
+                                  "index differential historical value");
+            }
+            const auto events = db.history(key);
+            size_t index = 0;
+            for (const auto& record : reference) if (record.key == key) {
+                check(index < events.size() && events[index].revision == record.event.revision &&
+                      events[index].kind == record.event.kind && events[index].value == record.event.value,
+                      "index differential full history");
+                ++index;
+            }
+            check(index == events.size(), "index history has no extra records");
+        }
+    }
+}
 int main() {
     try {
-        golden(); persistence(); malformed(); wal(); recovery(); snapshots();
+        golden(); persistence(); malformed(); wal(); recovery(); snapshots(); index_equivalence();
         Fixture fixture;
         const auto path = fixture.root / "live.wal";
         {

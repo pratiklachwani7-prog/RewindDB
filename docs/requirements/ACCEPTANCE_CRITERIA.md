@@ -11,9 +11,9 @@ These are behavioral gates, not claims that every feature exists.
 | A05 | Empty/oversized keys in every operation or oversized value; typed error, no mutation or revision consumption. Exact size limits accepted. | F06, N08 | `validation`, `limits` |
 | A06 | Two independent stores; operations and revisions do not leak; new instance starts empty. | F05, N08 | `independent` |
 | A07 | Events a=one@1, b=x@2, a=two@3, delete a@4, a=three@5; AT 0 missing, AT 2 one, AT 3 two, AT 4 missing, AT 5 three; AT 6 error. History contains events 1,3,4,5. | F07 | `tombstones`, `historical_lookup`, `history_puts`; verified Debug/Release |
-| A08 | Persist committed writes, reopen twice; same latest/history and next revision N+1. | F08-F09 | M4-M6 planned |
-| A09 | Inject interruption at every frame boundary and byte position; only validated committed prefix recovered, corruption refused, recovery repeat stable. | F10, N03 | M6 planned |
-| A10 | Snapshot and reopen with WAL suffix; retained GET AT/HISTORY answers match original; damaged snapshot rejected. | F11 | M7 planned |
+| A08 | Persist committed writes, reopen twice; same latest/history and next revision N+1. | F08-F09 | `storage.contract`, `example.persistent`, `recovery.process_kill`; verified locally |
+| A09 | Inject interruption at every frame boundary and byte position; only validated committed prefix recovered, corruption refused, recovery repeat stable. | F10, N03 | `storage.contract`, `recovery.process_kill`; verified locally |
+| A10 | Snapshot and reopen with WAL suffix; retained GET AT/HISTORY answers match original; damaged snapshot rejected. | F11 | `storage.contract`, `recovery.process_kill`, `example.persistent`; verified locally |
 | A11 | Bounded mixed threaded operations; unique ordered revisions and valid linearization; supported race detector clean. | F12 | M9 planned |
 | A12 | Compact fixture; all retained query answers unchanged, expired queries report explicit retention error. | F13 | M10 planned |
 | A13 | Clean configure/build/CTest/example using documented commands succeeds with one build job. | N05, N07, N11 | M1-M2 evidence |
