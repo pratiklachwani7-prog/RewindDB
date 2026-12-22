@@ -41,3 +41,19 @@ Tests preserve exact WAL bytes/all historical answers, cover repeated/empty
 maintenance, corrupt checkpoint refusal, injected removal failures, concurrent
 maintenance and process kills before/after removal. Size/duration measured by API;
 bounded comparative recovery measurements follow in M12. No full-history pruning.
+
+M10 published `42e4589`; remote SHA matched. Hosted run 51134108120 passed all
+four Windows/Ubuntu Debug/Release jobs.
+
+## M11 CLI
+
+RED: real executable transcript produced no required output before adapter
+implementation. Further invalid-hex transcript exposed `REV ERROR ...` partial
+output; mutation/revision validation now completes before printing REV responses.
+Real engine supports OPEN/CLOSE, quoted/binary PUT/GET/history, DELETE/EXISTS,
+SNAPSHOT/COMPACT/INFO, HELP/EXIT. Parser never invokes a shell, bounds token/line
+allocation, checks full uint64 revision syntax and emits stored bytes as hex.
+Tests include space paths, escapes, empty/binary values, historical deletion,
+reopening, malformed arity/quotes/hex/numbers, oversized lines, interactive mode,
+EOF and preserving an existing unrelated file. [Grammar](../architecture/CLI.md).
+Debug/Release each passed 24/24, and both examples passed in both builds.

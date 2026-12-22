@@ -3,19 +3,23 @@
 <!-- CURRENT_CHECKPOINT -->
 ## Current continuation checkpoint
 
-M1-M10 implemented and locally verified; formal owner acceptance pending. Debug/Release 23/23 registrations each. M9 published and four hosted jobs green; M10 push pending.
+M1-M11 implemented and locally verified; formal owner acceptance pending. Debug/Release 24/24 registrations each. M9/M10 published with four hosted jobs green each; M11 push pending.
 
 Current authority: sequential M9-M13, including verified normal pushes. Public publication explicitly approved; no force push or visibility change.
 
-Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M11.
+Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M12.
 <!-- /CURRENT_CHECKPOINT -->
 
 A C++20 key-value database engine being developed toward persistent, revisioned
 time-travel queries. It implements its own core, without an underlying database.
 
-**Current checkpoint:** M1-M10 implemented and locally verified; formal owner acceptance pending. Debug/Release 23/23 registrations each. M9 published and four hosted jobs green; M10 push pending.
+**Current checkpoint:** M1-M11 implemented and locally verified; formal owner acceptance pending. Debug/Release 24/24 registrations each. M9/M10 published with four hosted jobs green each; M11 push pending.
 
 ## Build locally
+
+CLI: run `build/rewinddb_cli.exe --interactive` on Windows (or the configuration
+subdirectory for Visual Studio), `./build/rewinddb_cli --interactive` on Linux.
+Batch transcripts omit --interactive. [Verified command grammar](docs/architecture/CLI.md).
 
 Requires a C++20 compiler and CMake >= 3.20; Ninja is recommended. No downloads,
 containers or external runtime services are required. Serial builds suit low RAM.

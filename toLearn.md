@@ -19,6 +19,7 @@ Checkpoints: [snapshot publication](#full-history-snapshots-and-atomic-replaceme
 Measurement: [bounded benchmarking](#bounded-benchmarks-and-transparent-hash-lookup).
 Concurrent access: [locking and lifetime](#shared-locks-linearizability-and-close).
 Maintenance: [full-history compaction](#full-history-retention-and-redundant-checkpoints).
+Developer interface: [safe command parsing](#bounded-cli-parsing-and-binary-representation).
 
 ## SDLC and traceability
 
@@ -361,3 +362,21 @@ Maintenance: [full-history compaction](#full-history-retention-and-redundant-che
   be removed? Why validate before deletion? What survives interrupted maintenance?
 - Resources: [tests](tests/maintenance_tests.cpp),
   [process-kill checks](scripts/crash_checks.py).
+
+## Bounded CLI parsing and binary representation
+
+- Category: C++/developer experience. Priority: HIGH. Status: Not Started.
+- Explanation: tokenize one bounded command line, validate grammar/arity/types,
+  then invoke the actual database API. Hex encoding represents arbitrary bytes.
+- Why: shell execution and printable-text assumptions are unsafe database adapters.
+- Used: [adapter](src/cli.cpp), [grammar](docs/architecture/CLI.md).
+- Details: quoted/escaped tokens, from_chars uint64 overflow checks, bounded line
+  draining, errors before success output, owned lifecycle and nonzero error exit.
+- Trade-offs: explicit hex is verbose but unambiguous and terminal safe. No
+  multiline token grammar, SQL parser or implicit repair is needed.
+- Mistakes: printing success prefixes before validation, unbounded getline,
+  passing input to a shell, echoing stored escape/control bytes as terminal commands.
+- Interview questions: Why exact argument counts? Why from_chars? How encode an
+  empty value versus a missing key? Why bound allocation before tokenization?
+- Resources: [real transcript tests](scripts/cli_checks.py),
+  [entry point](src/cli_main.cpp).
