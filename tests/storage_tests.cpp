@@ -1,5 +1,6 @@
 #include "rewinddb/storage.hpp"
 #include "rewinddb/persistent.hpp"
+#include "rewinddb/snapshot.hpp"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -177,9 +178,79 @@ void recovery() {
     error(storage::Code::io, [&] { (void)PersistentDatabase::inspect(fixture.root / "absent"); });
     check(!fs::exists(fixture.root / "absent"), "inspection never creates a missing file");
 }
+void snapshots() {
+    check(storage::encode_snapshot({}) == unhex(
+          "52574442534e503101000000000000000000000000000000000000005257444257414c310100000056fedd7c2f64d48d"),
+          "independent empty snapshot golden bytes");
+    Fixture fixture;
+    const auto path = fixture.root / "snapshot.wal";
+    const auto checkpoint = fs::path(path.string() + ".snapshot");
+    {
+        PersistentDatabase db(path);
+        db.snapshot();
+        check(storage::read_snapshot(checkpoint).head == 0, "empty snapshot is published");
+        (void)db.put(string("a\0b", 3), string("v\0x", 3));
+        (void)db.put("other", "");
+        (void)db.erase(string("a\0b", 3));
+        (void)db.put(string("a\0b", 3), "reborn");
+        const auto wal_size = fs::file_size(path);
+        db.snapshot();
+        check(fs::file_size(path) == wal_size && storage::read_snapshot(checkpoint).head == 4,
+              "snapshot must retain the full unchanged WAL");
+        (void)db.put("suffix", "new");
+    }
+    for (int i = 0; i < 2; ++i) {
+        PersistentDatabase db(path);
+        check(db.current_revision() == 5 && db.get("suffix")->value == "new" &&
+              db.get_at(string("a\0b", 3), 1)->value == string("v\0x", 3) &&
+              !db.get_at(string("a\0b", 3), 3) && db.history(string("a\0b", 3)).size() == 3,
+              "snapshot plus suffix must preserve every historical answer without duplicates");
+    }
+    ifstream original(checkpoint, ios::binary);
+    const string bytes((istreambuf_iterator<char>(original)), istreambuf_iterator<char>());
+    original.close();
+    for (size_t cut = 0; cut < bytes.size(); ++cut) {
+        { ofstream out(checkpoint, ios::binary | ios::trunc); out.write(bytes.data(), static_cast<streamsize>(cut)); }
+        error(storage::Code::corrupt, [&] { PersistentDatabase db(path); });
+    }
+    { ofstream out(checkpoint, ios::binary | ios::trunc); out << bytes; }
+    auto other = storage::read_snapshot(checkpoint).records;
+    other[0].event.value = "conflicting";
+    { ofstream out(checkpoint, ios::binary | ios::trunc); out << storage::encode_snapshot(other); }
+    error(storage::Code::corrupt, [&] { PersistentDatabase db(path); });
+
+    const auto absent_wal = fixture.root / "absent.wal";
+    { ofstream out(fs::path(absent_wal.string() + ".snapshot"), ios::binary);
+      out << storage::encode_snapshot({}); }
+    error(storage::Code::corrupt, [&] { PersistentDatabase db(absent_wal); });
+    check(!fs::exists(absent_wal), "opening a lone snapshot must not create or guess a WAL");
+
+    const auto failed_path = fixture.root / "publication.wal";
+    bool armed = false;
+    {
+        PersistentDatabase db(failed_path, {[&](IoStage stage) {
+            if (armed && stage == IoStage::snapshot_replace)
+                throw storage::StorageError(storage::Code::io, "replacement failure");
+        }, 65536});
+        (void)db.put("key", "one");
+        db.snapshot();
+        (void)db.put("key", "two");
+        armed = true;
+        error(storage::Code::io, [&] { db.snapshot(); });
+        check(storage::read_snapshot(fs::path(failed_path.string() + ".snapshot")).head == 1,
+              "failed replacement must preserve prior snapshot");
+    }
+    {
+        PersistentDatabase db(failed_path);
+        check(db.current_revision() == 2 && db.get_at("key", 1)->value == "one",
+              "orphan temporary must not prevent snapshot-plus-WAL recovery");
+        db.snapshot();
+        db.snapshot();
+    }
+}
 int main() {
     try {
-        golden(); persistence(); malformed(); wal(); recovery();
+        golden(); persistence(); malformed(); wal(); recovery(); snapshots();
         Fixture fixture;
         const auto path = fixture.root / "live.wal";
         {

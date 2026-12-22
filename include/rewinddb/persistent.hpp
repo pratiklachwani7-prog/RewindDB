@@ -4,7 +4,7 @@
 namespace rewinddb {
 using namespace std;
 namespace detail { class File; }
-enum class IoStage { write, sync, after_sync };
+enum class IoStage { write, sync, after_sync, snapshot_replace, snapshot_published };
 struct RecoveryReport {
     Revision head;
     uint64_t valid_bytes;
@@ -29,6 +29,7 @@ public:
     vector<Version> history(string_view key) const;
     bool exists(string_view key) const;
     Revision current_revision() const;
+    void snapshot();
 private:
     void healthy() const;
     unique_ptr<Database> candidate() const;
@@ -37,5 +38,6 @@ private:
     unique_ptr<Database> state_;
     IoOptions options_;
     bool failed_{false};
+    filesystem::path path_;
 };
 }

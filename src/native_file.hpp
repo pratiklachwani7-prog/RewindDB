@@ -2,6 +2,7 @@
 #include "rewinddb/persistent.hpp"
 namespace rewinddb::detail {
 using namespace std;
+void replace_file(const filesystem::path& from, const filesystem::path& to);
 class File final {
 public:
     explicit File(const filesystem::path& path, bool create = true);

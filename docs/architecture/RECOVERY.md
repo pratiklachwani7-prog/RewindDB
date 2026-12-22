@@ -1,6 +1,6 @@
 # Recovery and snapshots
 
-M6 recovery is implemented and verified on Windows. Snapshot integration follows M7.
+M6 recovery and M7 snapshot integration are implemented and locally verified on Windows.
 
 ```mermaid
 flowchart TD
@@ -46,6 +46,13 @@ flowchart LR
 Initially hold exclusive access during snapshot creation for simplicity. Detailed
 manifest/generation encoding is a required M7 ADR before implementation. Crash
 tests must cover every publication boundary and orphaned temporary files.
+
+Implemented format/publication decisions are in [ADR 003](../adr/003-snapshot-publication.md).
+`PersistentDatabase::snapshot()` captures full history in a synchronized unique
+temporary sibling, validates it, then replaces `<wal>.snapshot`. Full WAL is kept.
+Open checks every overlapping event for exact agreement and replays the suffix
+once. Snapshot corruption is refused, even when WAL alone is valid. The temporary
+file is ignored during ordinary opening and preserved after interrupted publication.
 Never delete the only recoverable copy. WAL events already covered by a snapshot
 are validated against its head and skipped by revision, not reapplied. Gaps or
 conflicting revisions are errors. Loading twice must give identical queries.

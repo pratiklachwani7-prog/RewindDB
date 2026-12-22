@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(RewindDB VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_EXTENSIONS OFF)
-add_library(rewinddb src/database.cpp src/storage.cpp src/native_file.cpp src/persistent.cpp)
+add_library(rewinddb src/database.cpp src/storage.cpp src/native_file.cpp src/persistent.cpp src/snapshot.cpp)
 target_include_directories(rewinddb PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(rewinddb PUBLIC cxx_std_20)
 

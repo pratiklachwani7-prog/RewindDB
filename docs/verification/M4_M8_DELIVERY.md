@@ -77,3 +77,24 @@ Python is now needed for full tests, not for the database runtime.
 Review: no automatic repair, no scanning past corrupted records, no power-failure
 certification. A plausible short final frame is a repair candidate, not proof its
 length was never damaged; callers retain original bytes before choosing repair.
+
+## M7: full-history snapshots
+
+ADR 003 specifies head/floor/version/checksum and native replacement. Snapshot
+keeps every event and the complete WAL, validates overlap and replays only suffix
+events. A lone snapshot never causes creation of a guessed empty WAL. Invalid
+snapshots/conflicts fail closed. Files above the explicit 64 MiB snapshot capacity
+are rejected, not pruned. Native temporary files remain as evidence after failure.
+
+Observed RED: snapshot not implemented. Debug and Release 20/20 registrations
+passed afterward. Both examples passed. Tests include independent empty-snapshot
+golden bytes, empty/full/repeated snapshots, binary history/tombstones/recreation,
+suffix replay, every truncated snapshot prefix, valid-checksum conflicting history,
+replacement failure preserving the old checkpoint, orphan handling and missing WAL.
+Process kills cover partial temporary write, before replace and after publication.
+
+Review: thread confinement provides consistent capture. Windows replacement uses
+MoveFileExW replace/write-through; POSIX source uses rename + directory fsync, not
+locally executed. WAL retirement is deliberately absent. Startup still reads and
+validates both files; no speedup is claimed before M8 measurement. No physical
+power-failure or filesystem-wide atomicity certification is claimed.

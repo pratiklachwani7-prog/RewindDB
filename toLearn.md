@@ -15,6 +15,7 @@ Index: [SDLC](#sdlc-and-traceability), [TDD](#public-api-tdd),
 Storage continuation: [serialization](#binary-serialization-endianness-and-crc32).
 Native I/O: [WAL publication](#native-wal-ownership-and-commit-publication).
 Recovery: [controlled crash recovery](#recovery-prefixes-and-explicit-tail-repair).
+Checkpoints: [snapshot publication](#full-history-snapshots-and-atomic-replacement).
 
 ## SDLC and traceability
 
@@ -283,3 +284,21 @@ Recovery: [controlled crash recovery](#recovery-prefixes-and-explicit-tail-repai
   must replay be idempotent? What can SIGKILL/TerminateProcess tests establish?
 - Resources: [recovery design](docs/architecture/RECOVERY.md),
   [worker](tests/crash_worker.cpp).
+
+## Full-history snapshots and atomic replacement
+
+- Category: Storage/OS. Priority: HIGH. Status: Not Started.
+- Explanation: capture retained events in a validated checkpoint, write/sync a
+  temporary sibling, then publish through one native replacement operation.
+- Why: overwriting the active snapshot in place risks losing both old and new copies.
+- Used: [snapshot codec](src/snapshot.cpp), [publication](src/persistent.cpp).
+- Details: store head/floor/version, validate global checksum and WAL overlap;
+  replay suffix once. Keep WAL until a separate safe retirement policy exists.
+- Trade-offs: full history uses space; checking both files can slow opening.
+  Capacity refusal is explicit, never a silent retention change.
+- Mistakes: snapshotting latest values only, deleting WAL too soon, treating
+  rename/file sync as a universal power-loss guarantee, loading conflicting histories.
+- Interview questions: Why sync before replace? Why validate overlap? Why do
+  tombstones belong in snapshots? What differs between a snapshot and compaction?
+- Resources: [ADR 003](docs/adr/003-snapshot-publication.md),
+  [recovery flow](docs/architecture/RECOVERY.md).

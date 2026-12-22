@@ -107,4 +107,17 @@ void File::truncate(uint64_t bytes) {
     if (ftruncate(static_cast<int>(handle_), static_cast<off_t>(bytes)) != 0) io_error();
 #endif
 }
+void replace_file(const filesystem::path& from, const filesystem::path& to) {
+#ifdef _WIN32
+    if (!MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) io_error();
+#else
+    if (rename(from.c_str(), to.c_str()) != 0) io_error();
+    const auto directory = to.parent_path().empty() ? filesystem::path(".") : to.parent_path();
+    const int handle = open(directory.c_str(), O_RDONLY | O_DIRECTORY);
+    if (handle < 0) io_error();
+    const int result = fsync(handle);
+    close(handle);
+    if (result != 0) io_error();
+#endif
+}
 }
