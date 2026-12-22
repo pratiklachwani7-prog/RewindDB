@@ -46,11 +46,14 @@ int main(int argc, char** argv) {
                 (mode == "synced" && stage == IoStage::after_sync) ||
                 (mode == "snapshot_before" && stage == IoStage::snapshot_replace) ||
                 (mode == "snapshot_after" && stage == IoStage::snapshot_published) ||
+                (mode == "compact_before" && stage == IoStage::compact_remove) ||
+                (mode == "compact_after" && stage == IoStage::compact_removed) ||
                 (mode == "snapshot_partial" && snapshot_work && stage == IoStage::write && ++writes == 2)) pause();
         }, 3});
         if (mode == "hold") pause();
         (void)db.put("after", "new");
         if (mode.starts_with("snapshot_")) { snapshot_work = true; db.snapshot(); }
+        if (mode.starts_with("compact_")) { db.snapshot(); (void)db.compact(); }
         if (mode == "after") pause();
         return 2;
     } catch (const exception& e) { cerr << e.what() << '\n'; return 1; }

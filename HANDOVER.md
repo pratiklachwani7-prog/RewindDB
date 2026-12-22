@@ -3,12 +3,14 @@
 <!-- CURRENT_CHECKPOINT -->
 ## Current continuation checkpoint
 
-M1-M9 implemented and locally verified; formal owner acceptance pending. Debug/Release 22/22 registrations each. Public publication approved; M9 push pending.
+M1-M10 implemented and locally verified; formal owner acceptance pending. Debug/Release 23/23 registrations each. M9 published and four hosted jobs green; M10 push pending.
 
 Current authority: sequential M9-M13, including verified normal pushes. Public publication explicitly approved; no force push or visibility change.
 
-Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M10.
+Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M11.
 <!-- /CURRENT_CHECKPOINT -->
+
+## Historical M1-M8 checkpoint details
 
 Read [status](PROJECT_STATUS.md), [plan](docs/plans/MASTER_IMPLEMENTATION_PLAN.md)
 and the [M4-M8 consolidated report](docs/verification/M4_M8_DELIVERY.md)

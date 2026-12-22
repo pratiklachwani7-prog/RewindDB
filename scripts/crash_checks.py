@@ -18,7 +18,7 @@ def run(mode, path, marker):
 with tempfile.TemporaryDirectory(prefix="rewinddb-crash-") as folder:
     root = Path(folder).resolve()
     for mode in ["before", "partial", "synced", "after", "hold",
-                 "snapshot_before", "snapshot_after", "snapshot_partial"]:
+                 "snapshot_before", "snapshot_after", "snapshot_partial", "compact_before", "compact_after"]:
         path, marker = root / (mode + ".wal"), root / (mode + ".ready")
         run("init", path, marker)
         child = subprocess.Popen([worker, mode, str(path), str(marker)], creationflags=flags)
@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory(prefix="rewinddb-crash-") as folder:
             if child.poll() is None:
                 child.kill()
             child.wait(timeout=10)
-        expected = "check5" if mode in ["synced", "after"] or mode.startswith("snapshot_") else "check4"
+        expected = "check5" if mode in ["synced", "after"] or mode.startswith(("snapshot_", "compact_")) else "check4"
         if mode == "partial":
             run("repair", path, root / "partial.evidence")
         run(expected, path, marker)

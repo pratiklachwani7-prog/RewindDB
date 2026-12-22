@@ -18,6 +18,7 @@ Recovery: [controlled crash recovery](#recovery-prefixes-and-explicit-tail-repai
 Checkpoints: [snapshot publication](#full-history-snapshots-and-atomic-replacement).
 Measurement: [bounded benchmarking](#bounded-benchmarks-and-transparent-hash-lookup).
 Concurrent access: [locking and lifetime](#shared-locks-linearizability-and-close).
+Maintenance: [full-history compaction](#full-history-retention-and-redundant-checkpoints).
 
 ## SDLC and traceability
 
@@ -342,3 +343,21 @@ Concurrent access: [locking and lifetime](#shared-locks-linearizability-and-clos
   Why define lock order? Why can close be synchronized while destruction still needs joins?
 - Resources: [contract](docs/architecture/CONCURRENCY.md),
   [bounded tests](tests/concurrency_tests.cpp).
+
+## Full-history retention and redundant checkpoints
+
+- Category: Storage/database. Priority: HIGH. Status: Not Started.
+- Explanation: compaction may remove redundant representations, but an immutable
+  historical mutation is still needed if every past revision must remain answerable.
+- Why: latest-value-only compaction silently breaks a time-travel database.
+- Used: [maintenance](src/persistent.cpp), [contract](docs/architecture/COMPACTION.md).
+- Details: validate full WAL and checkpoint overlap, then remove only the optional
+  duplicate checkpoint. Keep WAL/evidence unchanged; repeated maintenance is a no-op.
+- Trade-offs: reclaims duplicate snapshot bytes but cannot shrink canonical history
+  or promise faster recovery. Future retention needs explicit expiry semantics.
+- Mistakes: dropping tombstones, equating fewer files with fewer retained events,
+  deleting unknown temporary evidence, reporting directory size as canonical WAL size.
+- Interview questions: Which records are actually redundant? When can tombstones
+  be removed? Why validate before deletion? What survives interrupted maintenance?
+- Resources: [tests](tests/maintenance_tests.cpp),
+  [process-kill checks](scripts/crash_checks.py).

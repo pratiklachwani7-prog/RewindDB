@@ -3,17 +3,17 @@
 <!-- CURRENT_CHECKPOINT -->
 ## Current continuation checkpoint
 
-M1-M9 implemented and locally verified; formal owner acceptance pending. Debug/Release 22/22 registrations each. Public publication approved; M9 push pending.
+M1-M10 implemented and locally verified; formal owner acceptance pending. Debug/Release 23/23 registrations each. M9 published and four hosted jobs green; M10 push pending.
 
 Current authority: sequential M9-M13, including verified normal pushes. Public publication explicitly approved; no force push or visibility change.
 
-Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M10.
+Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M11.
 <!-- /CURRENT_CHECKPOINT -->
 
 A C++20 key-value database engine being developed toward persistent, revisioned
 time-travel queries. It implements its own core, without an underlying database.
 
-**Current checkpoint:** M1-M9 implemented and locally verified; formal owner acceptance pending. Debug/Release 22/22 registrations each. Public publication approved; M9 push pending.
+**Current checkpoint:** M1-M10 implemented and locally verified; formal owner acceptance pending. Debug/Release 23/23 registrations each. M9 published and four hosted jobs green; M10 push pending.
 
 ## Build locally
 
@@ -51,8 +51,7 @@ flowchart LR
 
 Revisions are global mutation counters, starting at one. Missing reads/deletes
 return absence; empty values are valid. Binary keys/values are owned by the store.
-Initial limits are 1,024 bytes per nonempty key and 1 MiB per value. Calls on one
-database require one thread or external serialization. There is no network API,
+Initial limits are 1,024 bytes per nonempty key and 1 MiB per value. Shared reader/exclusive writer locks synchronize calls; join users before destruction. There is no network API,
 authentication layer or encryption. PersistentDatabase requests native file sync
 before acknowledging mutations; power-loss certification and Linux execution
 are not claimed. Full WAL is retained; Windows namespace/OneDrive durability has
@@ -117,7 +116,7 @@ explicitly saved/loaded; PersistentDatabase records live mutations in its WAL.
 ```cpp
 #include "rewinddb/persistent.hpp"
 
-// Parent directory must exist. Ownership is exclusive and thread confined.
+// Parent directory must exist. Process ownership is exclusive; instance calls are synchronized.
 {
     rewinddb::PersistentDatabase db("example.wal");
     auto revision = db.put("theme", "dark");

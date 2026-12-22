@@ -54,6 +54,7 @@ template<class DB> void exercise(DB& db) {
                     check(events[i - 1].revision < events[i].revision, "untorn immutable ordered history");
                 if constexpr (requires { db.snapshot(); }) {
                     if (reader == 0 && round == 32) db.snapshot();
+                    if (reader == 0 && round == 40) (void)db.compact();
                 }
             }
         });

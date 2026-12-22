@@ -32,6 +32,18 @@ for name in ["README.md", "PROJECT_STATUS.md", "HANDOVER.md"]:
     if name == "README.md":
         text = re.sub(r"\*\*Current checkpoint:\*\*.*?(?=## Build locally)",
                       f"**Current checkpoint:** {summary}\n\n", text, flags=re.S)
+        if milestone >= 9:
+            text = text.replace("Calls on one\ndatabase require one thread or external serialization.",
+                                "Shared reader/exclusive writer locks synchronize calls; join users before destruction.")
+            text = text.replace("Ownership is exclusive and thread confined.", "Process ownership is exclusive; instance calls are synchronized.")
+    if name == "PROJECT_STATUS.md":
+        for label, value in [("Implementation", f"M1-M{milestone} locally verified; formal acceptance pending"),
+                             ("Verification", f"Debug {tests}/{tests}; Release {tests}/{tests}; examples passed"),
+                             ("Publication", publication),
+                             ("Planning", "Explicit sequential M9-M13 authorization; PUBLIC publication approved")]:
+            text = re.sub(r"\| " + label + r" \|[^\n]*", f"| {label} | {value} |", text)
+    if name == "HANDOVER.md" and "## Historical M1-M8 checkpoint details" not in text:
+        text = text.replace("Read [status]", "## Historical M1-M8 checkpoint details\n\nRead [status]", 1)
     path.write_text(text, encoding="utf-8", newline="\n")
 path = root / "ROADMAP.md"
 text = path.read_text(encoding="utf-8")

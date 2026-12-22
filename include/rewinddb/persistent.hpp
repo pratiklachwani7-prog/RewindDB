@@ -4,7 +4,13 @@
 namespace rewinddb {
 using namespace std;
 namespace detail { class File; }
-enum class IoStage { write, sync, after_sync, snapshot_replace, snapshot_published };
+enum class IoStage { write, sync, after_sync, snapshot_replace, snapshot_published, compact_remove, compact_removed };
+struct MaintenanceResult {
+    uint64_t before_bytes;
+    uint64_t after_bytes;
+    double elapsed_us;
+    bool removed_snapshot;
+};
 struct RecoveryReport {
     Revision head;
     uint64_t valid_bytes;
@@ -31,11 +37,13 @@ public:
     bool exists(string_view key) const;
     Revision current_revision() const;
     void snapshot();
+    MaintenanceResult compact();
 private:
     shared_lock<shared_mutex> read_lock() const;
     void healthy() const;
     unique_ptr<Database> candidate() const;
     void commit(unique_ptr<Database> next, const storage::Record& record);
+    vector<storage::Record> records() const;
     unique_ptr<detail::File> file_;
     unique_ptr<Database> state_;
     IoOptions options_;

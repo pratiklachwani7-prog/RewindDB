@@ -121,13 +121,7 @@ void PersistentDatabase::snapshot() {
     reject_reentry(this);
     unique_lock lock(mutex_);
     healthy();
-    vector<storage::Record> records;
-    for (const auto& [key, chain] : state_->entries_)
-        for (const auto& event : chain) records.push_back({key, event});
-    sort(records.begin(), records.end(), [](const auto& a, const auto& b) {
-        return a.event.revision < b.event.revision;
-    });
-    const auto bytes = storage::encode_snapshot(records);
+    const auto bytes = storage::encode_snapshot(records());
     auto checkpoint = path_;
     checkpoint += ".snapshot";
     auto temporary = checkpoint;
@@ -159,5 +153,48 @@ RecoveryReport PersistentDatabase::repair_tail(const filesystem::path& path, con
         owner.sync({});
     }
     return {state->current_revision(), log.valid_bytes, false};
+}
+vector<storage::Record> PersistentDatabase::records() const {
+    vector<storage::Record> result;
+    for (const auto& [key, chain] : state_->entries_)
+        for (const auto& event : chain) result.push_back({key, event});
+    sort(result.begin(), result.end(), [](const auto& a, const auto& b) { return a.event.revision < b.event.revision; });
+    return result;
+}
+MaintenanceResult PersistentDatabase::compact() {
+    reject_reentry(this);
+    unique_lock lock(mutex_);
+    healthy();
+    const auto started = chrono::steady_clock::now();
+    auto checkpoint = path_;
+    checkpoint += ".snapshot";
+    const auto expected = records();
+    try {
+        const auto log = storage::read_log(path_);
+        auto equal = [](const auto& a, const auto& b) {
+            return a.key == b.key && a.event.revision == b.event.revision &&
+                   a.event.kind == b.event.kind && a.event.value == b.event.value;
+        };
+        if (log.records.size() != expected.size() ||
+            !std::equal(log.records.begin(), log.records.end(), expected.begin(), equal))
+            throw storage::StorageError(storage::Code::corrupt, "WAL and active history disagree");
+        const auto wal_bytes = filesystem::file_size(path_);
+        uint64_t snapshot_bytes = 0;
+        const bool present = filesystem::exists(checkpoint);
+        if (present) {
+            const auto snapshot = storage::read_snapshot(checkpoint);
+            if (snapshot.records.size() > expected.size() ||
+                !std::equal(snapshot.records.begin(), snapshot.records.end(), expected.begin(), equal))
+                throw storage::StorageError(storage::Code::corrupt, "Checkpoint and retained history disagree");
+            snapshot_bytes = filesystem::file_size(checkpoint);
+            if (options_.hook) options_.hook(IoStage::compact_remove);
+            error_code error;
+            if (!filesystem::remove(checkpoint, error) || error)
+                throw storage::StorageError(storage::Code::io, "Cannot remove redundant checkpoint");
+            if (options_.hook) options_.hook(IoStage::compact_removed);
+        }
+        const auto elapsed = chrono::duration<double, micro>(chrono::steady_clock::now() - started).count();
+        return {wal_bytes + snapshot_bytes, wal_bytes, elapsed, present};
+    } catch (...) { failed_ = true; throw; }
 }
 }

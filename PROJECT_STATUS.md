@@ -3,11 +3,11 @@
 <!-- CURRENT_CHECKPOINT -->
 ## Current continuation checkpoint
 
-M1-M9 implemented and locally verified; formal owner acceptance pending. Debug/Release 22/22 registrations each. Public publication approved; M9 push pending.
+M1-M10 implemented and locally verified; formal owner acceptance pending. Debug/Release 23/23 registrations each. M9 published and four hosted jobs green; M10 push pending.
 
 Current authority: sequential M9-M13, including verified normal pushes. Public publication explicitly approved; no force push or visibility change.
 
-Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M10.
+Evidence: [M9-M13 report](docs/verification/M9_M13_DELIVERY.md). Next: M11.
 <!-- /CURRENT_CHECKPOINT -->
 
 As of 2026-12-22. Independent C++20 project in the supplied existing folder.
@@ -17,11 +17,11 @@ As of 2026-12-22. Independent C++20 project in the supplied existing folder.
 | Requirements | Baseline complete for initial scope and later feature contracts |
 | Feasibility | Tools/resources inspected; real C++20 Debug and Release builds passed |
 | Architecture | Transparent hash/version-chain index, native WAL ownership/sync, strict replay, evidence-preserving repair, full-history checkpoints |
-| Planning | All 15 milestones specified; explicit continuation authorizes sequential local M4-M8 |
-| Implementation | M1-M8 implemented and locally verified; M9 unstarted |
-| Verification | Debug 21/21 and Release 21/21; memory/persistent examples passed; process-kill/fault tests and raw bounded benchmarks recorded |
+| Planning | Explicit sequential M9-M13 authorization; PUBLIC publication approved |
+| Implementation | M1-M10 locally verified; formal acceptance pending |
+| Verification | Debug 23/23; Release 23/23; examples passed |
 | Formal acceptance | No milestone accepted by owner yet |
-| Publication | Blocked: GitHub token denied repository creation through GraphQL and REST; nothing pushed |
+| Publication | M9 published and four hosted jobs green; M10 push pending. |
 
 The persistent engine preserves historical values and tombstones across reopen,
 native WAL synchronization, controlled process crashes, explicit tail repair and

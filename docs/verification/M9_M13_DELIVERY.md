@@ -24,3 +24,20 @@ GCC attributed fclose-pointer warnings. Focused fix uses _wfopen_s only on MSVC
 and a named RAII closer everywhere, without weakening warnings or tests.
 TSan unsupported locally; no race-freedom certification inferred from bounded tests.
 See [contract](../architecture/CONCURRENCY.md).
+
+M9 published `edb463b`; remote SHA matched. Hosted run 51133100190 completed
+successfully on Windows/MSVC and Ubuntu/GCC, Debug and Release (all four jobs).
+
+## M10 full-history maintenance
+
+RED: compiled test failed `full-history maintenance not implemented`.
+compact() checks disk WAL against active retained history, validates snapshot
+overlap, and removes only that redundant optional checkpoint. WAL bytes stay
+unchanged. Returns measured before/after sizes/duration. No retention policy or
+canonical WAL shrinking is claimed. [Contract](../architecture/COMPACTION.md).
+Full verification and publication recorded below after execution.
+Debug and Release: 23/23 registrations, both examples in both configurations.
+Tests preserve exact WAL bytes/all historical answers, cover repeated/empty
+maintenance, corrupt checkpoint refusal, injected removal failures, concurrent
+maintenance and process kills before/after removal. Size/duration measured by API;
+bounded comparative recovery measurements follow in M12. No full-history pruning.
