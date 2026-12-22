@@ -1,11 +1,11 @@
 # Storage engine and proposed binary format
 
-Status: design baseline for M4-M6; M2 performs no file I/O. The first persistent
+Status: v1 codec and explicit save/load implemented and verified in M4. The live persistent
 store will use an append-only WAL as the authoritative history and reconstruct
 an in-memory index by replay. Do not add a second authoritative data file before
 there is a demonstrated need. Snapshots later accelerate opening.
 
-## Proposed format v1 (must be exercised by codec tests before freezing)
+## Format v1 (M4 golden-byte and malformed-input tests)
 
 All integers unsigned little-endian; byte strings have explicit lengths and no
 terminators or text encoding assumptions. Never write native structs or padding.
@@ -36,4 +36,10 @@ An incomplete final frame is distinguished from a complete invalid frame; exact
 repair policy is in [RECOVERY.md](RECOVERY.md). Files are not cryptographically
 authenticated or encrypted. Opening arbitrary attacker-controlled files is not a
 supported trust claim. M4 adds byte-level golden fixtures, truncated-prefix and
-cross-platform endian tests before adopting this representation.
+endian golden tests exercise this representation. Native cross-platform execution
+has not yet been observed in this local Windows session.
+
+`Database::save(path)` exports all history in global revision order to a new file;
+exclusive create refuses overwrite. `Database::load(path)` returns an owned new
+database after strict validation. Failed exports preserve any partial file for
+inspection. Normal close/reopen persistence is verified, not crash durability.

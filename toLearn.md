@@ -12,6 +12,8 @@ Index: [SDLC](#sdlc-and-traceability), [TDD](#public-api-tdd),
 [historical search](#binary-search-and-global-historical-boundaries),
 [C++ namespace style](#namespace-directives-and-cpp-style).
 
+Storage continuation: [serialization](#binary-serialization-endianness-and-crc32).
+
 ## SDLC and traceability
 
 - Category: Software engineering. Priority: HIGH. Status: Not Started.
@@ -227,3 +229,20 @@ Index: [SDLC](#sdlc-and-traceability), [TDD](#public-api-tdd),
   Why does header scope matter? When would explicit qualification resolve ambiguity?
 - Files/resources: [public header](include/rewinddb/database.hpp),
   [API style decision](docs/architecture/API_DESIGN.md), [AGENTS](AGENTS.md).
+
+## Binary serialization, endianness and CRC32
+
+- Category: Systems/storage. Priority: HIGH. Status: Not Started.
+- Explanation: encode explicit integers/lengths/bytes rather than native object
+  memory; little-endian fixes byte order. CRC32 detects accidental byte damage.
+- Why: another process must reconstruct exactly the same revisions and binary data.
+- Used: [codec](src/storage.cpp), [format](docs/architecture/STORAGE_ENGINE.md).
+- Details: bound lengths before allocation; check sequence/checksum/trailer;
+  tombstones have an explicit operation kind. Export owns FILE via RAII and checks close.
+- Trade-offs: full-history export sorts/copies events; explicit framing costs bytes.
+- Mistakes: writing structs/pointers, trusting file lengths, treating CRC as
+  authentication, equating fclose with power-loss durability.
+- Interview questions: Why encode byte order? Why check lengths before allocation?
+  What does CRC fail to guarantee? Why test independent golden bytes?
+- Resources: [storage tests](tests/storage_tests.cpp),
+  [milestone evidence](docs/verification/M4_M8_DELIVERY.md).

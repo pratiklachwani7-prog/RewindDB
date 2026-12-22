@@ -2,6 +2,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
+#include <memory>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -56,6 +58,9 @@ public:
     Database& operator=(const Database&) = delete;
     Database(Database&&) = delete;
     Database& operator=(Database&&) = delete;
+
+    void save(const filesystem::path& path) const;
+    [[nodiscard]] static unique_ptr<Database> load(const filesystem::path& path);
 
     [[nodiscard]] Revision put(string_view key, string_view value);
     [[nodiscard]] optional<Entry> get(string_view key) const;
