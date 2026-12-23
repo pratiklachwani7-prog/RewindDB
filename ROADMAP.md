@@ -21,8 +21,8 @@ Acceptance evidence, not code presence, controls milestone state.
 | M11 CLI | Interactive documented commands and encoded binary input | M10 | Verified locally; owner acceptance pending |
 | M12 Benchmarks | Bounded measured performance/resource report | M11 | Verified locally; owner acceptance pending |
 | M13 CI hardening | Sanitizers/static analysis/platform matrix | M12 | Verified locally; owner acceptance pending |
-| M14 Portfolio | Verified examples, architecture and measured claims | M13 | Locally verified; hosted status in PROJECT_STATUS; owner acceptance pending |
-| M15 Release | Candidate build/install/package checks; final owner release gates | M14 | Local candidate checks passed; hosted pending; final release gate blocked |
+| M14 Portfolio | Verified examples, architecture and measured claims | M13 | Local/hosted verified; owner acceptance pending |
+| M15 Release | Candidate build/install/package checks; final owner release gates | M14 | Local/hosted candidate checks passed on ce0f95a; N08/owner closure gates unresolved |
 
 CI starts in M1; M13 expands it rather than waiting to automate tests. M4 exports
 explicit history; M5-M7 add native-synced writes and tested recovery/checkpoints.

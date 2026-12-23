@@ -27,3 +27,6 @@
   M15 experimental candidate engineering after the verified M14 checkpoint and
   entry-gate review. Normal verified source pushes are authorized. Do not publish
   a GitHub Release, tag, binary asset or select a license. Acceptance stays pending.
+- Latest continuation is documentation-only closure review of verified ce0f95a /
+  run 51151916771. Do not rebuild or repeat completed implementation. Read
+  docs/release/OWNER_DECISION.md; N08 allocation-failure evidence remains unresolved.

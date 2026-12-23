@@ -5,7 +5,9 @@ DELETE events receive global revisions; callers can read an earlier value or
 inspect its immutable history. This is an **experimental educational project**.
 Formal owner acceptance is pending; no release or license grant has been selected.
 
-Current checkpoint: M1-M14 verified; M15 candidate engineering locally verified, final release gate blocked. Hosted status: M14 six jobs passed; M15 exact-SHA hosted qualification pending.
+Current checkpoint: M1-M14 verified; M15 candidate engineering local/hosted checks
+passed on `ce0f95a` ([six-job run](https://github.com/pratiklachwani7-prog/RewindDB/actions/runs/51151916771)).
+Formal closure remains blocked on owner decisions and unresolved N08 failure-path evidence.
 M14 and conditional M15 candidate engineering authorized; all owner acceptance pending. No Release, tag, asset or license approval.
 [Status](PROJECT_STATUS.md), [owner review](docs/verification/OWNER_ACCEPTANCE_REVIEW.md),
 [final-phase plan](docs/plans/FINAL_PHASE_PLAN.md), [latest evidence](docs/verification/M15_CANDIDATE.md).
@@ -137,6 +139,8 @@ records decisions still needed. Public source availability implies no license gr
   [version policy](docs/release/VERSION_POLICY.md), [notes](docs/release/RELEASE_NOTES.md),
   [known limits](docs/release/KNOWN_LIMITATIONS.md), [final report](docs/release/FINAL_REPORT.md),
   [release acceptance matrix](docs/release/ACCEPTANCE_MATRIX.md).
+- [Consolidated M1-M15 owner decision](docs/release/OWNER_DECISION.md), including
+  N08 follow-up and explicit snapshot/maintenance scope.
 - [Portfolio guide and real CLI session](docs/portfolio/PORTFOLIO.md).
 - [Requirements](docs/requirements/SRS.md), [criteria](docs/requirements/ACCEPTANCE_CRITERIA.md), [scope](docs/requirements/SCOPE.md).
 - [Architecture](docs/architecture/ARCHITECTURE.md), [API](docs/architecture/API_DESIGN.md), [data structures](docs/architecture/DATA_STRUCTURES.md).

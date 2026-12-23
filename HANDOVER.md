@@ -1,6 +1,11 @@
 # Continuation checkpoint
 
-M1-M14 verified; M15 candidate engineering locally verified, final release gate blocked. Hosted status: M14 six jobs passed; M15 exact-SHA hosted qualification pending.
+M1-M14 verified checkpoints; M15 candidate engineering local/hosted checks passed.
+Verified implementation: `ce0f95a5f6ae62e38765f4a7061e2a24f7bb8170`, published normally.
+[Run 51151916771](https://github.com/pratiklachwani7-prog/RewindDB/actions/runs/51151916771)
+passed all six jobs, independently checked with job logs. Windows/Linux Debug/
+Release each passed 28/28 and install/package/removal; ASan/UBSan 28/28; TSan
+supported=true and concurrency 1/1. Do not rebuild/reimplement completed work.
 
 M14 and conditional M15 candidate engineering authorized; all owner acceptance pending. No Release, tag, asset or license approval.
 
@@ -8,14 +13,24 @@ Read [current status](PROJECT_STATUS.md), [latest evidence](docs/verification/M1
 [owner review](docs/verification/OWNER_ACCEPTANCE_REVIEW.md) and
 [approved plan](docs/plans/FINAL_PHASE_PLAN.md).
 
-Next: owner review of M1-M15 recommendations, unresolved scope/certification decisions and separate release/license decision.
+Next: [one consolidated M1-M15 owner decision](docs/release/OWNER_DECISION.md).
+N08 allocation-failure qualification remains unresolved under the existing SRS;
+do not treat an exclusion list or preview target as a waiver. Require evidence
+or an explicit reviewed requirement deviation before unqualified closure.
+The approved revision-exhaustion criterion currently allows guard review; a
+runtime injection seam is additional qualification, not an invented required test.
+No additional engine implementation is authorized by this documentation refresh.
 Preserve acceptance Pending until an explicit owner response. Use normal pushes;
 compare local/remote main and check exact-SHA CI. No automatic storage repair,
 history pruning, destructive Git, release publication or license choice.
 
 Historical M9-M13 evidence: [report](docs/verification/M9_M13_DELIVERY.md).
 Source checkpoint `0229894` and review checkpoint `97eae55` each passed all six jobs.
+M14 `3d1727d` passed six jobs; M15 `ce0f95a` passed six jobs including all four
+isolated installation checks. See latest evidence rather than stale pending text.
 The sections below are dated historical evidence, not current authorization.
+Do not use the old M9-M13 `scripts/update_checkpoint.py` to regenerate final-phase
+status; its hardcoded authority/count text would restore obsolete checkpoints.
 
 ## Historical M1-M8 checkpoint details
 

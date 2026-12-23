@@ -472,6 +472,8 @@ Delivery: [relocatable packages](#relocatable-packages-and-candidate-acceptance)
   install/relocate/consume/ZIP checks and manifest-constrained removal.
 - Details: build compatibility version and candidate label have distinct purposes;
   repeatable build steps are not evidence of bit-identical binaries or signing.
+  [Owner closure](docs/release/OWNER_DECISION.md) separates incomplete N08 evidence,
+  engineering acceptance and optional public release; disclosure is not a waiver.
 - Trade-offs: static archives simplify this preview but remain compiler/runtime/
   architecture dependent. An isolated removal check is not a system uninstaller.
 - Common mistakes: exporting source paths, forgetting transitive dependencies,
